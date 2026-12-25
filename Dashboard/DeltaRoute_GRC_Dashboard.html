@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeltaRoute GRC dashboard</title>
+<meta name="claude:search" content="Premium interactive GRC risk command center for a fictional two-hub delivery company, in tabs: overview, company, assets, risks, loss model, controls, decision tree and evidence. Users run what-if scenarios on budget, incident frequency and control strength, toggle controls, and watch charts, the risk heat map, an efficient frontier, a waterfall and a decision tree update live. Dark glass look with teal and coral, English and Arabic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ec,#0d0f12);--bg2:light-dark(#ebe8df,#13161b);--sf:light-dark(#ffffff,#171b21);--sf2:light-dark(#f7f5f0,#1e232b);
+--ink:light-dark(#14161b,#eef1f4);--mute:light-dark(#5d6169,#97a0ab);--line:light-dark(#dfdbd0,#2a313b);
+--teal:light-dark(#0b8a7e,#34d3bf);--coral:light-dark(#d6364f,#ff6b81);--apri:light-dark(#c86a12,#f5a25d);--violet:light-dark(#5b55d6,#9d98ff);--gold:light-dark(#9a7b2c,#d9b867);
+--hiF:light-dark(#fbd5db,#47202a);--mdF:light-dark(#fbe2c8,#43301c);--loF:light-dark(#cdeee9,#163a37);
+--glow:light-dark(#0b8a7e14,#34d3bf1c);--shadow:light-dark(0 1px 2px #0000000d,0 20px 40px #00000059)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+[data-lang=ar] body{font-family:"IBM Plex Sans Arabic",Manrope,system-ui,sans-serif}
+[data-lang=en] .ar,[data-lang=ar] .en{display:none!important}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.08;letter-spacing:-.015em}
+h1{font-size:clamp(30px,4vw,48px);max-width:22ch}
+h2{font-size:clamp(22px,2.4vw,30px)}
+h3{font-size:18px;line-height:1.25}
+p{margin:.35em 0;max-width:72ch}
+.mute{color:var(--mute)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums;font-weight:800}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--sf);cursor:pointer;font-weight:700;transition:background .2s,border-color .2s}
+button:hover{border-color:var(--teal)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,.dot:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+select,input[type=number],input[type=search]{min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sf2)}
+input[type=number]{width:100%;max-width:9em}
+input[type=range]{width:100%;accent-color:var(--teal);min-height:32px}
+.top{background:radial-gradient(900px 380px at 85% -10%,var(--glow),transparent 70%),radial-gradient(700px 300px at 0% 0%,light-dark(#d6364f0d,#ff6b810f),transparent 70%),var(--bg2);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;padding-block:16px;justify-content:space-between;flex-wrap:wrap}
+.logo{width:42px;height:42px;flex:none}
+.brand b{font-size:17px}.brand .s{display:block;font-size:13px;color:var(--mute)}
+.tabs{position:sticky;top:0;z-index:30;background:light-dark(#f4f2ecf0,#0d0f12f0);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs .scroll{display:flex;gap:4px;padding-block:8px;align-items:center}
+.tabs a{flex:none;display:flex;align-items:center;gap:8px;color:var(--mute);text-decoration:none;padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;min-height:44px}
+.tabs a:hover{color:var(--ink);background:var(--sf)}
+.tabs a[aria-current=page]{color:var(--ink);background:var(--sf);box-shadow:var(--shadow);outline:1px solid var(--line)}
+.tabs a svg{width:18px;height:18px;flex:none}
+.tabs a[aria-current=page] svg{color:var(--teal)}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+.labbar{border-bottom:1px solid var(--line)}
+.labsum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;background:var(--sf);border:1px solid var(--line);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.chip.warn i{background:var(--coral)}
+#labPanel{padding-bottom:18px}
+main{padding-block:26px 60px}
+.tab[hidden]{display:none}
+.sec{margin-top:34px}.sec:first-child{margin-top:0}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.k{font-size:13px;font-weight:700;color:var(--teal);margin-bottom:6px;display:block}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.g64{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+@media(max-width:900px){.g64{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);position:relative}
+.ch{position:relative;width:100%;height:300px;margin-top:10px}
+.ch.t{height:360px}.ch.s{height:200px}
+.kpi{padding:18px 18px 14px;overflow:hidden}
+.kpi .l{font-size:13px;color:var(--mute);font-weight:700}
+.kpi .v{font-size:clamp(24px,2.4vw,30px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:6px;letter-spacing:-.02em}
+.kpi .d{font-size:13px;margin-top:4px;color:var(--mute)}
+.kpi.sp{padding-bottom:58px}
+.kpi .spk{position:absolute;inset:auto 0 0 0;height:48px}
+.up{color:var(--teal);font-weight:800}.dn{color:var(--coral);font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.r-High{background:var(--hiF);color:var(--coral)}.r-Medium{background:var(--mdF);color:var(--apri)}.r-Low{background:var(--loF);color:var(--teal)}
+.cia{font-weight:800;font-size:12px;border-radius:6px;padding:2px 6px;margin-inline-end:3px}
+.cia.H{background:var(--hiF);color:var(--coral)}.cia.M{background:var(--mdF);color:var(--apri)}.cia.L{background:var(--loF);color:var(--teal)}
+.info{display:inline-grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;font-size:13px;font-weight:800;border:1px solid var(--line);background:var(--sf2);color:var(--mute);cursor:help;vertical-align:middle}
+#tip{position:fixed;z-index:60;max-width:min(360px,92vw);background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.5;display:none;box-shadow:0 12px 30px #0006}
+#tip b{display:block;font-size:15px;margin-bottom:3px}
+.hero{display:grid;gap:22px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:stretch}
+@media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lead{display:flex;flex-direction:column;justify-content:space-between;gap:18px;background:radial-gradient(600px 300px at 100% 0%,var(--glow),transparent 70%),var(--sf)}
+.badge{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--teal);background:var(--loF);padding:4px 12px;border-radius:99px;max-width:100%;margin-bottom:10px}
+.big{font-size:clamp(26px,2.6vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+#mx{width:100%;display:block;direction:ltr}
+#mx text{fill:var(--ink);font-family:inherit}
+.dot{cursor:pointer}
+.dot text{fill:#fff!important;font-weight:800;font-size:13px;pointer-events:none}
+.seg{display:inline-flex;background:var(--sf2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;min-height:38px;padding:6px 14px;border-radius:10px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--mute);margin-top:10px;align-items:center}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px}
+.meter{height:12px;border-radius:99px;background:var(--sf2);overflow:hidden;position:relative;border:1px solid var(--line)}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--teal);border-radius:99px;transition:width .35s}
+.meter i.over{background:var(--coral)}
+[dir=rtl] .meter i{inset:0 0 0 auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mute);font-weight:700;white-space:nowrap}
+tbody tr.rk{cursor:pointer}
+tbody tr.rk:hover{background:var(--sf2)}
+tr.det td{background:var(--sf2)}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+td select{min-height:36px;padding:2px 8px}
+td input[type=number]{min-height:36px;max-width:6.5em;padding:2px 8px}
+tfoot td{font-weight:800}
+.ctl{display:grid;gap:10px;align-content:start;transition:border-color .2s}
+.ctl.sel{border-color:var(--teal);background:linear-gradient(180deg,var(--glow),transparent 60%),var(--sf)}
+.ctl .tp{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sw2{position:relative;width:54px;height:32px;min-height:32px;border-radius:99px;padding:0;background:var(--line);border:0;flex:none}
+.sw2::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0004}
+.sw2[aria-pressed=true]{background:var(--teal)}
+.sw2[aria-pressed=true]::after{transform:translateX(22px)}
+.stat{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
+.stat b{font-variant-numeric:tabular-nums;text-align:end}
+.mini{height:6px;border-radius:99px;background:var(--sf2);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+#treeSvg{display:block;direction:ltr}
+#treeSvg text{fill:var(--ink);font-family:inherit}
+details{margin-top:4px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--sf);border:1px solid var(--line);flex:none}
+details[open] summary::before{content:"−"}
+.how{background:var(--sf2);border:1px dashed var(--line);border-radius:16px;padding:6px 16px 14px}
+.how p{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:4px 14px;border-radius:99px;font-size:14.5px}
+.flag{color:var(--coral);font-weight:700}
+.callout{border-inline-start:4px solid var(--teal);padding:8px 14px;background:var(--glow);border-radius:12px}
+textarea{width:100%;min-height:120px;font:13px/1.45 ui-monospace,monospace;border-radius:12px;border:1px solid var(--line);background:var(--sf2);color:var(--ink);padding:10px}
+footer{border-top:1px solid var(--line);padding-block:24px;background:var(--bg2)}
+@media(max-width:640px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12.5px;font-weight:700}.stack td:empty{display:none}.stack tr.det td{padding-inline-start:0}.stack tr.det td::before{display:none}td.n{text-align:start}.ch{height:260px}.ch.t{height:320px}.card{padding:16px;border-radius:16px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app">
+<header class="top"><div class="wrap brand">
+ <div style="display:flex;gap:12px;align-items:center">
+  <svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="var(--ink)"/><path d="M9 28 L21 11 L33 28 Z" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round"/><circle cx="21" cy="23" r="3" fill="var(--coral)"/></svg>
+  <div><b>DeltaRoute · GRC Command Center</b><span class="s en">Delivery &amp; Logistics · Cairo &amp; Mansoura hubs · fictional case</span><span class="s ar">توصيل ولوجستيات · فرعي القاهرة والمنصورة · حالة خيالية</span></div>
+ </div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button id="labBtn" aria-expanded="false" aria-controls="labPanel"><span class="en">Scenario lab</span><span class="ar">معمل السيناريوهات</span></button>
+  <button id="langBtn"><span class="en">عربي</span><span class="ar">English</span></button>
+ </div>
+</div></header>
+
+<div class="tabs"><nav class="wrap scroll" id="tabNav" aria-label="Dashboard tabs"></nav></div>
+
+<div class="labbar"><div class="wrap">
+ <div class="labsum" id="labSum"></div>
+ <div id="labPanel" hidden>
+  <div class="sh" style="margin-bottom:10px"><p class="mute small" style="margin:0"><span class="en">Move a slider or pick a preset: every tab recalculates instantly. Changes are kept in this browser.</span><span class="ar">حرّك أي مؤشر أو اختار سيناريو جاهز: كل التابات بتتحسب من جديد فورًا. تعديلاتك بتتحفظ في المتصفح ده.</span></p>
+   <div style="display:flex;gap:8px"><button id="undo"><span class="en">Undo</span><span class="ar">تراجع</span></button><button id="reset"><span class="en">Reset to team baseline</span><span class="ar">رجوع لأرقام الفريق</span></button></div></div>
+  <div class="chips" id="presets"></div>
+  <p id="presetNote" class="mute small"></p>
+  <div class="grid g3" style="margin-top:10px">
+   <div class="card sl"><label for="budget"><span><span class="en">Security budget</span><span class="ar">ميزانية الأمن</span></span><span class="num" id="budgetV"></span></label><input type="range" id="budget" min="0" max="60000" step="1000"><div class="meter"><i id="bm"></i></div></div>
+   <div class="card sl"><label for="fm"><span><span class="en">Incident frequency</span><span class="ar">معدل حدوث الحوادث</span></span><span class="num" id="fmV"></span></label><input type="range" id="fm" min="50" max="200" step="5"><p class="small mute" style="margin:0"><span class="en">× events per year for all 8 risks</span><span class="ar">بيضرب عدد الحوادث في السنة للـ8 مخاطر</span></p></div>
+   <div class="card sl"><label for="em"><span><span class="en">Control strength</span><span class="ar">كفاءة الضوابط</span></span><span class="num" id="emV"></span></label><input type="range" id="em" min="50" max="130" step="5"><p class="small mute" style="margin:0"><span class="en">× each control's effectiveness (max 95%)</span><span class="ar">بيضرب فعالية كل ضابط (أقصى حد 95%)</span></p></div>
+  </div>
+ </div>
+</div></div>
+
+<main class="wrap">
+<section class="tab" id="overview">
+ <div class="sec hero">
+  <div class="card lead">
+   <div><span class="badge" id="heroBadge"></span><h1 id="headline"></h1><p id="sub" class="mute" style="margin-top:12px"></p>
+    <div style="margin-top:22px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span class="up" id="cutA"></span><span class="dn" id="cutR"></span></div>
+    <div style="display:flex;height:18px;border-radius:99px;overflow:hidden;margin-top:6px;background:var(--sf2)"><i id="cutBarA" style="background:var(--teal);transition:width .4s"></i><i id="cutBarR" style="background:var(--coral);transition:width .4s"></i></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px;margin-top:16px" id="heroMini"></div></div></div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px">
+    <div><div class="mute small"><span class="en">Expected loss / yr</span><span class="ar">الخسارة المتوقعة/سنة</span> <button class="info" data-g="ATLE">i</button></div><div class="big" id="k-atle"></div></div>
+    <div><div class="mute small"><span class="en">Avoided / yr</span><span class="ar">بنمنعها/سنة</span></div><div class="big up" id="k-av"></div></div>
+    <div><div class="mute small"><span class="en">Residual / yr</span><span class="ar">المتبقي/سنة</span> <button class="info" data-g="RES">i</button></div><div class="big dn" id="k-res"></div></div>
+   </div>
+  </div>
+  <div class="card">
+   <div class="sh" style="margin-bottom:6px"><h3><span class="en">Risk heat map</span><span class="ar">خريطة المخاطر الحرارية</span> <button class="info" data-g="MATRIX">i</button></h3>
+    <div class="seg" id="mxMode"><button data-m="before"><span class="en">Before</span><span class="ar">قبل</span></button><button data-m="move"><span class="en">Movement</span><span class="ar">الحركة</span></button><button data-m="after"><span class="en">After</span><span class="ar">بعد</span></button></div></div>
+   <svg id="mx" role="img" aria-label="Risk matrix, likelihood by impact"></svg>
+   <div class="legend"><span><i class="sw" style="background:var(--coral)"></i>High 13–25</span><span><i class="sw" style="background:var(--apri)"></i>Medium 7–12</span><span><i class="sw" style="background:var(--teal)"></i>Low 1–6</span><span class="en">Tap a dot to open the risk.</span><span class="ar">دوس على أي دايرة تفتح الخطر.</span></div>
+  </div>
+ </div>
+ <div class="sec grid g4" id="kpis"></div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Where the money is</span><span class="k ar">الفلوس رايحة فين</span><h2 id="ovMoneyH"></h2></div></div>
+  <div class="grid g64">
+   <div class="card"><h3><span class="en">Expected loss per risk: avoided vs residual</span><span class="ar">الخسارة المتوقعة لكل خطر: الممنوع مقابل المتبقي</span></h3><div class="ch t"><canvas id="cOvStack"></canvas></div></div>
+   <div class="card"><h3><span class="en">Share of expected yearly loss</span><span class="ar">نصيب كل خطر من الخسارة السنوية</span></h3><div class="ch t"><canvas id="cOvDonut"></canvas></div></div>
+  </div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Risk posture</span><span class="k ar">وضع المخاطر</span><h2 id="ovRiskH"></h2></div></div>
+  <div class="grid g64">
+   <div class="card"><h3><span class="en">Risk score before and after controls</span><span class="ar">درجة الخطر قبل وبعد الضوابط</span></h3><div class="ch t"><canvas id="cOvScore"></canvas></div></div>
+   <div class="card"><h3><span class="en">Budget used</span><span class="ar">الميزانية المستخدمة</span></h3><div class="ch s"><canvas id="cOvGauge"></canvas></div><div id="gaugeTxt" style="text-align:center;margin-top:-64px;position:relative"></div><div id="ovCtl" style="margin-top:22px"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="tab" id="company" hidden>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Company profile</span><span class="k ar">ملف الشركة</span><h2><span class="en">A 70-person courier company moving EGP 96,000 in cash every day</span><span class="ar">شركة توصيل فيها حوالي 70 شخص بتلم 96 ألف جنيه كاش كل يوم</span></h2></div></div>
+  <div class="callout"><p class="small" style="margin:0"><span class="en">Brief: "40 staff including couriers". Team decision: 40 drivers + about 30 office staff (ASM-04, ASM-05), because ~300 parcels a day across two hubs can't run on couriers alone.</span><span class="ar">الـbrief بيقول "40 موظف شامل المناديب". قرار الفريق: 40 سواق + حوالي 30 موظف مكتب (ASM-04 و ASM-05)، لأن 300 شحنة في اليوم في فرعين مينفعش يشغلهم المناديب لوحدهم.</span></p></div>
+  <div class="grid g3" style="margin-top:16px" id="facts"></div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Operations</span><span class="k ar">التشغيل</span><h2><span class="en">One day of parcels, cash and people</span><span class="ar">يوم واحد من الشحنات والكاش والناس</span></h2></div></div>
+  <div class="grid g2">
+   <div class="card"><h3><span class="en">Daily parcel mix (ASM-03, ASM-06)</span><span class="ar">توزيع الشحنات اليومي (ASM-03 و ASM-06)</span></h3><div class="ch"><canvas id="cParcels"></canvas></div></div>
+   <div class="card"><h3><span class="en">Internal users by group (coral = privileged)</span><span class="ar">المستخدمين الداخليين حسب المجموعة (الأحمر = صلاحيات عالية)</span></h3><div class="ch"><canvas id="cUsers"></canvas></div></div>
+  </div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Business goals</span><span class="k ar">أهداف الشغل</span><h2><span class="en">Three goals the controls protect</span><span class="ar">تلات أهداف الضوابط بتحميهم</span></h2></div></div>
+  <div class="grid g3" id="goals"></div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Users &amp; accounts</span><span class="k ar">المستخدمين والحسابات</span><h2><span class="en">Almost everyone logs in with a password only</span><span class="ar">تقريبًا الكل بيدخل بباسورد بس</span></h2></div></div>
+  <div class="card scroll"><table class="stack" id="users"><thead><tr><th>Group</th><th class="n">#</th><th>Account type</th><th>Systems</th><th>Access scope</th><th>Login today</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<section class="tab" id="assets" hidden>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Asset inventory</span><span class="k ar">جرد الأصول</span><h2 id="assetsH"></h2></div><p class="mute small"><span class="en">Edit a value in the cards below and every risk on that asset updates.</span><span class="ar">عدّل أي قيمة في الكروت تحت وكل المخاطر على الأصل ده هتتحدث.</span></p></div>
+  <div class="grid g64">
+   <div class="card"><h3><span class="en">Asset value and the loss still expected on it each year</span><span class="ar">قيمة الأصل والخسارة اللي لسه متوقعة عليه كل سنة</span></h3><div class="ch t"><canvas id="cAssetVal"></canvas></div></div>
+   <div class="card"><div class="sh" style="margin-bottom:0"><h3><span class="en">CIA profile</span><span class="ar">بروفايل CIA</span> <button class="info" data-g="CIA">i</button></h3><select id="ciaSel" aria-label="Asset to compare"></select></div><div class="ch t"><canvas id="cCia"></canvas></div></div>
+  </div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Asset cards</span><span class="k ar">كروت الأصول</span><h2><span class="en">Owner, why it matters and the risks on it</span><span class="ar">المسؤول، أهميته، والمخاطر اللي عليه</span></h2></div></div>
+  <div class="grid g3" id="assetCards"></div>
+ </div>
+</section>
+
+<section class="tab" id="risks" hidden>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Risk landscape</span><span class="k ar">خريطة المخاطر</span><h2 id="risksH"></h2></div></div>
+  <div class="grid g64">
+   <div class="card"><h3><span class="en">Likelihood × impact, bubble size = expected loss per year</span><span class="ar">الاحتمالية × التأثير، حجم الفقاعة = الخسارة المتوقعة في السنة</span></h3><div class="ch t"><canvas id="cBubble"></canvas></div></div>
+   <div class="card"><h3><span class="en">Risks by rating</span><span class="ar">المخاطر حسب التصنيف</span> <button class="info" data-g="SCORE">i</button></h3><div class="ch t"><canvas id="cRating"></canvas></div></div>
+  </div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Risk register</span><span class="k ar">سجل المخاطر</span><h2><span class="en">Change L or I to test a different judgement</span><span class="ar">غيّر L أو I عشان تجرب تقدير مختلف</span></h2></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="search" id="rq" aria-label="Search risks"><select id="rs" aria-label="Sort risks"><option value="id">ID</option><option value="score">Score before</option><option value="rscore">Score after</option><option value="atle">ATLE</option></select></div></div>
+  <div class="chips" id="rf" style="margin-bottom:12px"></div>
+  <div class="card scroll" style="padding:8px 12px"><table class="stack" id="rt"><thead><tr><th>ID</th><th>Risk</th><th>Asset</th><th class="n">L</th><th class="n">I</th><th class="n">Before</th><th>Control</th><th class="n">After</th><th>Treatment</th><th>Owner</th></tr></thead><tbody></tbody></table></div>
+  <div class="how" style="margin-top:14px"><details><summary><span class="en">How the after-score works</span><span class="ar">درجة "بعد" بتتحسب ازاي</span></summary>
+   <p class="en">When a risk's control is funded, the risk takes the residual L and I the team assessed (Risk_Register.xlsx, columns Q–T). Unfund it and the risk returns to its before-score. R6 and R8 are accepted in the team plan; if you fund C5 or C6 here, the dashboard uses a what-if residual of 2 × 4 = 8, marked with *.</p>
+   <p class="ar">لما الضابط بتاع الخطر يكون ممول، الخطر بياخد قيم L و I المتبقية اللي الفريق قيّمها (Risk_Register.xlsx أعمدة Q–T). لو شلت التمويل الخطر بيرجع لدرجته الأصلية. R6 و R8 مقبولين في خطة الفريق؛ لو مولت C5 أو C6 هنا الداشبورد بيستخدم قيمة افتراضية 2 × 4 = 8 ومعلّمة بـ*.</p></details></div>
+ </div>
+</section>
+
+<section class="tab" id="money" hidden>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Loss model</span><span class="k ar">نموذج الخسائر</span><h2 id="moneyH"></h2></div><p class="mute small">SLE = <span class="en">value × % lost</span><span class="ar">القيمة × نسبة الخسارة</span> · ATLE = <span class="en">events/yr × SLE</span><span class="ar">حوادث/سنة × SLE</span> <button class="info" data-g="SLE">i</button></p></div>
+  <div class="grid g64">
+   <div class="card"><h3><span class="en">From expected loss to residual: what each funded control removes</span><span class="ar">من الخسارة المتوقعة للمتبقي: كل ضابط ممول بيشيل قد إيه</span></h3><div class="ch t"><canvas id="cWaterfall"></canvas></div></div>
+   <div class="card"><h3><span class="en">Worked example, live</span><span class="ar">مثال محلول، بيتحدث لحظيًا</span></h3><div id="worked" style="margin-top:12px"></div></div>
+  </div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Stress test</span><span class="k ar">اختبار ضغط</span><h2><span class="en">What if incidents get more frequent?</span><span class="ar">إيه اللي يحصل لو الحوادث زادت؟</span></h2></div></div>
+  <div class="grid g64">
+   <div class="card"><h3><span class="en">Yearly loss vs incident frequency, with and without the funded controls</span><span class="ar">الخسارة السنوية مقابل معدل الحوادث، بالضوابط ومن غيرها</span></h3><div class="ch t"><canvas id="cStress"></canvas></div></div>
+   <div class="card"><h3><span class="en">One incident (SLE) vs a year (ATLE)</span><span class="ar">حادثة واحدة (SLE) مقابل سنة (ATLE)</span></h3><div class="ch t"><canvas id="cSle"></canvas></div></div>
+  </div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Inputs</span><span class="k ar">المدخلات</span><h2><span class="en">Edit the estimates behind every number</span><span class="ar">عدّل التقديرات اللي ورا كل رقم</span></h2></div></div>
+  <div class="card scroll" style="padding:8px 12px"><table class="stack" id="lt"><thead><tr><th>Risk</th><th class="n">Asset value</th><th class="n">% lost / event</th><th class="n">SLE</th><th class="n">Events / yr</th><th class="n">ATLE</th><th>Control</th><th class="n">Effectiveness %</th><th class="n">Avoided</th><th class="n">Residual</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+ </div>
+</section>
+
+<section class="tab" id="controls" hidden>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Controls &amp; budget</span><span class="k ar">الضوابط والميزانية</span><h2 id="ctlH"></h2></div></div>
+  <div class="card"><div class="sh" style="margin-bottom:8px"><b id="budTxt"></b><span class="num" id="budLeft"></span></div><div class="meter" style="height:16px"><i id="bm2"></i></div></div>
+  <div class="grid g3" id="ctlCards" style="margin-top:16px"></div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Value for money</span><span class="k ar">العائد مقابل التكلفة</span><h2><span class="en">Each extra pound buys less protection</span><span class="ar">كل جنيه زيادة بيشتري حماية أقل</span></h2></div></div>
+  <div class="grid g64">
+   <div class="card"><h3><span class="en">Efficient frontier: most loss avoidable at each budget</span><span class="ar">الحد الأمثل: أقصى خسارة ممكن نمنعها عند كل ميزانية</span> <button class="info" data-g="FRONT">i</button></h3><div class="ch t"><canvas id="cFrontier"></canvas></div></div>
+   <div class="card"><h3><span class="en">Cost vs loss avoided (bubble = return)</span><span class="ar">التكلفة مقابل الخسارة الممنوعة (الفقاعة = العائد)</span></h3><div class="ch t"><canvas id="cScatter"></canvas></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="card"><h3><span class="en">Benefit per EGP 1</span><span class="ar">العائد لكل جنيه</span> <button class="info" data-g="BPE">i</button></h3><div class="ch"><canvas id="cBpe"></canvas></div></div>
+   <div class="card"><h3><span class="en">Optimizer check</span><span class="ar">مراجعة بالـOptimizer</span> <button class="info" data-g="OPT">i</button></h3><div id="opt"></div></div>
+  </div>
+  <div class="how" style="margin-top:16px"><details open><summary><span class="en">Why the team plan is not just "most money saved"</span><span class="ar">ليه خطة الفريق مش بس "أكتر فلوس نوفرها"</span></summary>
+   <p class="en">A pure money optimizer drops C4 (backup test + immutable copy) because it has the lowest return per EGP. The team funds it anyway: R7 is High (15), and a tested, isolated backup is the last line of defence against ransomware that would stop both hubs. That is a risk-score and resilience argument, not a money one. With all four High risks covered (C1–C4 = EGP 27,000), EGP 3,000 is left: C7 protects customer personal data under PDPL 151/2020, while a free manual offboarding checklist already covers part of C5 through the SOP.</p>
+   <p class="ar">الـoptimizer اللي بيدور على الفلوس بس بيشيل C4 (اختبار الباك أب + نسخة غير قابلة للتعديل) لأن عائده لكل جنيه هو الأقل. الفريق مولّه برضه: R7 عالي (15)، والباك أب المتجرب والمعزول هو آخر خط دفاع ضد الرانسوموير اللي ممكن يوقف الفرعين. ده مبرر بالدرجة والقدرة على التعافي مش بالفلوس. بعد تغطية الأربع مخاطر العالية (C1–C4 = 27,000) بيفضل 3,000: C7 بيحمي بيانات العملاء الشخصية تحت قانون 151/2020، و checklist إنهاء الخدمة اليدوي المجاني في الـSOP بيغطي جزء من C5.</p></details></div>
+ </div>
+</section>
+
+<section class="tab" id="decision" hidden>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Decision analysis · R2 COD tampering</span><span class="k ar">تحليل القرار · R2 التلاعب في التحصيل</span><h2 id="treeH"></h2></div></div>
+  <div class="grid g4">
+   <div class="card sl"><label for="pH"><span>P(High · 3)</span><span class="num" id="pHV"></span></label><input type="range" id="pH" min="0" max="60" step="1"></div>
+   <div class="card sl"><label for="pL"><span>P(Low · 1)</span><span class="num" id="pLV"></span></label><input type="range" id="pL" min="0" max="60" step="1"></div>
+   <div class="card sl"><label for="bCost"><span><span class="en">Option B cost</span><span class="ar">تكلفة B</span></span><span class="num" id="bCostV"></span></label><input type="range" id="bCost" min="0" max="10000" step="500"></div>
+   <div class="card sl"><label for="bEff"><span><span class="en">Option B effectiveness</span><span class="ar">فعالية B</span></span><span class="num" id="bEffV"></span></label><input type="range" id="bEff" min="0" max="90" step="5"></div>
+  </div>
+  <p class="small mute" id="treeNote"></p>
+  <div class="card scroll" style="margin-top:6px"><svg id="treeSvg" role="img" aria-label="Decision tree for R2"></svg></div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Compare</span><span class="k ar">مقارنة</span><h2 id="cmpH"></h2></div></div>
+  <div class="grid g2">
+   <div class="card"><h3><span class="en">Expected total cost vs worst case</span><span class="ar">التكلفة المتوقعة الكلية مقابل أسوأ حالة</span> <button class="info" data-g="MINIMAX">i</button></h3><div class="ch"><canvas id="cOpts"></canvas></div></div>
+   <div class="card"><h3><span class="en">Expected cost as P(High) changes</span><span class="ar">التكلفة المتوقعة لما P(عالي) يتغير</span> <button class="info" data-g="SENS">i</button></h3><div class="ch"><canvas id="cSensLine"></canvas></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="card"><h3><span class="en">±25% sensitivity</span><span class="ar">حساسية ±25%</span></h3><div class="scroll"><table id="sens" class="stack"><thead><tr><th>Scenario</th><th class="n">A</th><th class="n">B</th><th class="n">C</th><th>Pick</th></tr></thead><tbody></tbody></table></div><p class="small" id="sensTxt"></p></div>
+   <div class="how"><details open><summary><span class="en">Risk attitude, in the team's words</span><span class="ar">موقف الفريق من المخاطرة</span></summary>
+    <p class="en">We are risk-averse for COD: the loss is direct cash, it damages merchant trust, and a bad year (3 events) would hurt a small company much more than its average suggests. A small extra cost for a lower worst case has high utility for us. The trade-off is EGP 6,000 of the budget and extra handover time for drivers and cashiers at the end of each shift.</p>
+    <p class="ar">إحنا متحفظين في موضوع التحصيل: الخسارة كاش مباشر، وبتضر ثقة التجار، والسنة الوحشة (3 حوادث) بتأذي شركة صغيرة أكتر بكتير من المتوسط. دفع تكلفة زيادة صغيرة مقابل أسوأ حالة أقل له قيمة عالية عندنا. التمن 6,000 جنيه من الميزانية ووقت زيادة في تسليم الكاش آخر كل وردية.</p></details></div>
+  </div>
+ </div>
+</section>
+
+<section class="tab" id="evidence" hidden>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Assumptions register</span><span class="k ar">سجل الافتراضات</span><h2><span class="en">Every number rests on a written fact or assumption</span><span class="ar">كل رقم مبني على حقيقة أو افتراض مكتوب</span></h2></div>
+   <input type="search" id="aq" aria-label="Search assumptions" style="max-width:340px;width:100%"></div>
+  <div class="chips" id="af" style="margin-bottom:12px"></div>
+  <div class="card scroll" style="padding:8px 12px"><table class="stack" id="at"><thead><tr><th>ID</th><th>Item</th><th>Statement</th><th>Linked to</th><th>If wrong</th></tr></thead><tbody></tbody></table></div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Evidence register</span><span class="k ar">سجل الأدلة</span><h2><span class="en">28 of 100 marks already have evidence</span><span class="ar">28 من 100 درجة ليهم أدلة جاهزة</span></h2></div></div>
+  <div class="grid">
+   <div class="card scroll" style="padding:8px 12px"><table class="stack" id="et"><thead><tr><th>ID</th><th>File</th><th>What it shows</th><th>Rubric area</th></tr></thead><tbody></tbody></table></div>
+   <div class="card"><h3><span class="en">Rubric weight (teal = evidence ready)</span><span class="ar">وزن الريبريك (الأخضر = الأدلة جاهزة)</span></h3><div class="ch t"><canvas id="cRubric"></canvas></div></div>
+  </div>
+ </div>
+ <div class="sec">
+  <div class="sh"><div><span class="k en">Glossary</span><span class="k ar">القاموس</span><h2><span class="en">Terms used on this dashboard</span><span class="ar">المصطلحات المستخدمة في الداشبورد</span></h2></div></div>
+  <div class="grid g3" id="gl"></div>
+ </div>
+ <div class="sec card">
+  <h3><span class="en">Copy or load a scenario</span><span class="ar">انسخ أو حمّل سيناريو</span></h3>
+  <p class="small mute"><span class="en">Copy the current inputs as JSON to keep a scenario or send it to a teammate, then paste it back here to load it.</span><span class="ar">انسخ المدخلات الحالية كـJSON عشان تحتفظ بسيناريو أو تبعته لزميلك، وبعدين الصقه هنا عشان تحمّله.</span></p>
+  <textarea id="json" aria-label="Scenario JSON"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button id="copy"><span class="en">Copy current scenario</span><span class="ar">انسخ السيناريو الحالي</span></button><button id="load"><span class="en">Load pasted scenario</span><span class="ar">حمّل السيناريو</span></button><span id="jsonMsg" class="small"></span></div>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap small mute">
+ <p><span class="en">Built from DeltaRoute_v2: Assets.xlsx, Assumptions.xlsx, Risk_Register.xlsx, Financial_and_Decision.xlsx, Evidence_Register.xlsx. Fictional company and sample data only (ASM-09). All money values are teaching estimates in EGP (ASM-10). Compliance mappings are evidence-based alignment, not legal certification (ASM-12).</span><span class="ar">مبني من ملفات DeltaRoute_v2. شركة خيالية وبيانات تجريبية بس (ASM-09). كل المبالغ تقديرات تعليمية بالجنيه (ASM-10). ربط الامتثال توافق مبني على أدلة مش شهادة قانونية (ASM-12).</span></p>
+</div></footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eg=n=>'EGP '+Math.round(n).toLocaleString('en-US');
+const k=n=>Math.abs(n)>=1000?'EGP '+(Math.round(n/100)/10).toLocaleString('en-US')+'k':eg(n);
+const kk=n=>Math.abs(n)>=1000?(Math.round(n/100)/10)+'k':String(Math.round(n));
+const pc=x=>Math.round(x*100)+'%';
+let lang='en';
+const T=(en,ar)=>lang==='ar'?ar:en;
+
+const ASSETS=[
+{id:'AST-01',n:'Parcel & Shipment Database',cat:'Database / core data',own:'Operations Manager',c:'H',i:'H',a:'H',v:120000,why:'Stores shipment status, routes and customer PII (names, addresses, phones); loss or corruption halts deliveries and leaks customer data.'},
+{id:'AST-02',n:'COD Ledger & Records',cat:'Financial record',own:'Finance Manager',c:'M',i:'H',a:'H',v:150000,why:'Tracks daily COD cash (~EGP 96,000/day across ~240 parcels); tampering or downtime causes direct cash loss and reconciliation errors.'},
+{id:'AST-03',n:'Driver Android App & Session Tokens',cat:'Application / auth',own:'IT Manager',c:'H',i:'H',a:'H',v:75000,why:'Used by 40 drivers to update delivery status and mark COD collection; token theft enables false delivery confirmation.'},
+{id:'AST-04',n:'Web Dispatch & Hub Management System',cat:'Web application',own:'Hub Manager',c:'M',i:'H',a:'H',v:90000,why:'Assigns parcels to drivers and coordinates hubs; outages stop dispatch, integrity flaws misroute shipments.'},
+{id:'AST-05',n:'Merchant Profiles & Bank Settlement Data',cat:'Financial / PII record',own:'Finance Manager',c:'H',i:'H',a:'M',v:100000,why:'Holds merchant contacts and payout bank details; unauthorized edits can divert payouts or expose partner data.'},
+{id:'AST-06',n:'Staff & Admin Identity Accounts (IAM)',cat:'Identity & access',own:'IT Manager',c:'H',i:'H',a:'H',v:85000,why:'Controls access for ~30 office staff and privileged admins; compromised or over-privileged accounts allow broad access.'},
+{id:'AST-07',n:'System & Database Backup Archives',cat:'Backup & recovery',own:'IT Manager',c:'H',i:'H',a:'H',v:110000,why:'Needed to restore shipment, dispatch and COD records after ransomware, deletion or failure.'},
+{id:'AST-08',n:"Drivers' Mobile Devices (BYOD)",cat:'Endpoint / mobile',own:'Hub Manager',c:'H',i:'M',a:'M',v:60000,why:'Personal phones of 40 drivers carry active sessions, routes and customer data; lost phones risk exposure if unencrypted or un-wiped.'}];
+
+const RISKS=[
+{id:'R1',sh:'Lost driver phone',s:'A lost or stolen driver phone may expose customer data and active app sessions.',as:'AST-08',ax:'+AST-03',th:"Theft or loss of a driver's personal phone",wk:'BYOD phones with no enforced screen lock or remote wipe; app session stays active',im:'Customer personal data exposed; false delivery or COD updates made with the stolen session',L:4,I:4,c:'C2',own:'Hub Manager',why:'40 drivers work on the road every day, so a few losses per year are likely (4). Exposure of customer personal data is a major impact (4).',rL:2,rI:4,rw:'Screen lock and remote wipe/session revoke make exposure from a lost phone unlikely (4 to 2). If it still happens, customer data is exposed, so impact stays 4.',p:.10,f:4,e:.7},
+{id:'R2',sh:'COD tampering',s:'A driver or insider may alter or under-report COD records to hide missing cash.',as:'AST-02',th:'Insider fraud or cash skimming by a driver',wk:'No independent daily reconciliation; the same person handles cash handover and ledger entry',im:'Direct cash loss (about EGP 96,000 collected per day) and disputes with merchants',L:3,I:5,c:'C3',own:'Finance Manager',why:'Possible within a year (3). Severe because cash is lost directly and merchant trust is damaged (5).',rL:2,rI:4,rw:'Two-person handover makes hidden skimming harder (3 to 2). Daily reconciliation finds a gap within one day, so the loss is capped at one day of cash (5 to 4).',p:.20,f:2,e:.7},
+{id:'R3',sh:'Compromised staff account',s:'A compromised or shared staff account may give broad access to dispatch and finance data.',as:'AST-06',th:'Credential theft, phishing or password reuse',wk:'Single-factor (password-only) login; accounts shared between staff',im:'Unauthorized access to shipment, COD and merchant data; no accountability for actions',L:4,I:5,c:'C1',own:'IT Manager',why:'About 30 staff use passwords only, so a compromise is likely (4). Admin accounts reach every system (5).',rL:2,rI:5,rw:'MFA blocks most stolen-password logins (4 to 2). An admin account that is still taken over reaches every system, so impact stays 5.',p:.30,f:1,e:.8},
+{id:'R4',sh:'Ransomware on dispatch',s:'Ransomware on the dispatch system may stop deliveries at both hubs.',as:'AST-04',ax:'+AST-01',th:'Ransomware or malware infection',wk:'Unpatched web portal and admin access; backups not verified',im:'Dispatch outage, delayed parcels and penalties from merchants',L:2,I:5,c:'C4',own:'Hub Manager',why:'A targeted attack on a small company in a given year is unlikely (2), but a full outage would be severe (5).',rL:2,rI:3,rw:'Backups do not stop the attack, so likelihood stays 2. Tested, immutable backups shorten the outage from days to hours (5 to 3).',p:.40,f:.3,e:.5},
+{id:'R5',sh:'Tracking link leak',s:'A public or guessable tracking link or data export may leak customer personal data.',as:'AST-01',th:'Unauthorized access to links or exports',wk:'Tracking links never expire; data exports are not restricted',im:'Customer personal data exposed; PDPL breach and reputation damage',L:3,I:4,c:'C7',own:'Operations Manager',why:'Possible within a year (3). Personal data leak with legal impact is major (4).',rL:2,rI:4,rw:'Expiring signed links and admin-only exports remove the easy leak paths (3 to 2). A leak would still be personal data, so impact stays 4.',p:.15,f:1,e:.6},
+{id:'R6',sh:'Ex-employee misuse',s:"A former employee's account may stay active and be misused.",as:'AST-06',th:'Misuse by an ex-employee or an unauthorized person',wk:'No offboarding checklist and no periodic access review',im:'Data theft, fraud or sabotage using valid credentials',L:3,I:4,c:'C5',own:'IT Manager',why:'Staff turnover makes this possible (3). Valid credentials allow serious misuse (4).',rL:2,rI:4,est:1,rw:'C5 is not funded in the team plan. The free in-house offboarding checklist (SOP) helps, but is not counted, to stay conservative.',p:.20,f:1,e:.7},
+{id:'R7',sh:'Backup restore fails',s:'Backups may fail to restore when needed because they have never been tested.',as:'AST-07',th:'System failure, deletion or ransomware that requires recovery',wk:'No restoration test; backup copy is not isolated from the main system',im:'Permanent loss of shipment and COD records beyond the 24-hour RPO',L:3,I:5,c:'C4',own:'IT Manager',why:'Untested backups fail in practice fairly often (3). Losing records and COD history is severe (5).',rL:1,rI:5,rw:'Regular restore tests and an isolated copy make a failed restore rare (3 to 1). If it still failed, records would be lost, so impact stays 5.',p:.25,f:.5,e:.8},
+{id:'R8',sh:'Bank-detail phishing',s:'Phishing may trick finance staff into changing merchant bank details.',as:'AST-05',ax:'+AST-06',th:'Phishing / social engineering of finance staff',wk:'No call-back verification for bank-detail changes; low staff awareness',im:'Merchant payouts diverted to a fraudster; financial loss and legal dispute',L:3,I:4,c:'C6',own:'Finance Manager',why:'Phishing attempts are common (3). A diverted payout is a major loss (4).',rL:2,rI:4,est:1,rw:'C6 is not funded in the team plan. The call-back rule in the policy is free and helps, but is not counted. First item for any extra budget.',p:.15,f:1,e:.6}];
+
+const CTRLS=[
+{id:'C1',sh:'MFA + named accounts',n:'Multi-factor login for all staff and admins + unique named accounts',r:['R3'],cost:5000,sel:1,why:'Treats the highest-scored risk (R3 = 20).'},
+{id:'C2',sh:'Phone lock + wipe',n:'Driver phone protection: mandatory screen lock + remote wipe / session revoke (40 phones)',r:['R1'],cost:7000,sel:1,why:'R1 is High (16). Lost phones are the most likely event.'},
+{id:'C3',sh:'Two-person COD',n:'Two-person cash handover + daily COD reconciliation + tamper-evident bags',r:['R2'],cost:6000,sel:1,why:'Best return per EGP; R2 is High (15) and cash loss is direct.'},
+{id:'C4',sh:'Backup test + immutable',n:'Backup restoration test + off-site immutable backup copy',r:['R4','R7'],cost:9000,sel:1,why:'Lowest return per EGP, but R7 is High (15) and recovery is the last line of defence against ransomware.'},
+{id:'C5',sh:'Access review',n:'Monthly access review + offboarding checklist',r:['R6'],cost:3000,sel:0,why:'Not funded: after C1–C4 and C7 only EGP 1,000 is left. A manual version runs in-house through the SOP at no cash cost (not counted).'},
+{id:'C6',sh:'Awareness + call-back',n:'Awareness training + call-back rule and dual approval for bank-detail changes',r:['R8'],cost:4000,sel:0,why:'Not funded: more than the EGP 1,000 left. The free call-back rule is in the COD Approval Policy (not counted). First item to fund if budget appears.'},
+{id:'C7',sh:'Expiring links',n:'Expiring signed tracking links + exports limited to admins with MFA',r:['R5'],cost:2000,sel:1,why:'Cheapest control with a high return for Medium risk R5 (customer personal data, PDPL).'}];
+
+const GOALS=[
+{id:'G1',en:'Reliable dispatch and on-time delivery at both hubs',ar:'توزيع مستقر وتوصيل في الميعاد في الفرعين',as:['AST-01','AST-03','AST-04','AST-07'],kpi:'% of parcels delivered on the planned day; hours of dispatch downtime per month'},
+{id:'G2',en:'Protect customer and merchant personal data (PDPL 151/2020)',ar:'حماية البيانات الشخصية للعملاء والتجار (قانون 151/2020)',as:['AST-01','AST-05','AST-06','AST-08'],kpi:'Number of personal-data incidents; % of driver phones with screen lock + remote wipe'},
+{id:'G3',en:'Accurate and auditable shipment and COD records',ar:'سجلات شحن وتحصيل دقيقة وقابلة للمراجعة',as:['AST-01','AST-02','AST-05'],kpi:'Daily COD reconciliation differences (EGP); % of COD adjustments with a second approver'}];
+
+const USERS=[
+['Drivers (couriers)',40,'Standard mobile user','Driver app (AST-03) on own phone (AST-08)','Only parcels assigned to them; mark delivered / COD collected','Username + password; session stays active'],
+['Dispatchers',8,'Standard web user','Dispatch portal (AST-04), shipment DB (AST-01)','Own hub only; assign and re-assign parcels','Password only'],
+['Hub managers',2,'Supervisor','Dispatch portal, COD ledger (read), reports','Own hub; approve COD adjustments','Password only'],
+['Finance and hub cashiers',6,'Finance user','COD ledger (AST-02), merchant and bank data (AST-05)','Create COD entries; cannot approve their own adjustment','Password only'],
+['Customer service',8,'Standard web user','Dispatch portal (read), shipment DB (read)','Read shipments for customers who contact them','Password only'],
+['Management',3,'Read-only / approver','Reports, COD summaries','Read reports; approve policy exceptions','Password only'],
+['IT administrators',3,'Privileged admin','IAM (AST-06), backups (AST-07), all settings','Configure systems and accounts; no business approvals','Password only; some shared admin accounts'],
+['Merchants (online stores)','~150','Partner portal / API','Shipment booking, payout reports','Only their own shipments and payouts','Password / API key'],
+['Recipients (customers)','Public','No account','Tracking link (AST-01 data)','View one shipment via tracking link','Link only (links never expire today)'],
+['Cloud host provider','1 company','Provider staff','Hosts AST-01, AST-04, AST-07','Infrastructure only, under contract','Provider controls']];
+
+const ASM=[
+['F-01','Fact','Organization','DeltaRoute Delivery & Logistics is a fictional delivery and logistics company.','All / Stage 1','-'],
+['F-02','Fact','Size','40 staff including couriers.','AST-06, AST-08','Team reads this as 40 couriers; office staff added in ASM-05 (total about 70).'],
+['F-03','Fact','Locations','Fictional hubs in Mansoura and Cairo.','All / Stage 1','-'],
+['F-04','Fact','Main systems','Shipment booking, driver app, tracking, proof of delivery (POD), COD ledger.','AST-01 to AST-04','-'],
+['F-05','Fact','Information to protect','Recipient mobile numbers, addresses, delivery status and COD (all fake).','AST-01, AST-02','-'],
+['ASM-01','Assumption','Activity','Parcel delivery service for Egyptian online merchants (B2C/COD logistics).','AST-01, AST-05','Changes data flows and merchant settlement scope.'],
+['ASM-02','Assumption','Hubs','Two regional hubs in Cairo and Mansoura connected to a central cloud order/dispatch backend.','AST-01, AST-04','Separate local servers per hub would need different backup and access rules.'],
+['ASM-03','Estimate','Work volume','Approximately 300 parcels/day across both hubs.','AST-01, AST-04','Higher volume increases availability needs and downtime losses.'],
+['ASM-04','Assumption','Drivers (BYOD)','40 drivers use their own personal Android phones (BYOD) to run the Driver App.','AST-03, AST-08','Company-owned MDM devices would reduce loss/leakage risk.'],
+['ASM-05','Estimate','Office staff','About 30 office staff across Hub Management, Dispatch, Finance, IT and Customer Service. Total about 70.','AST-06','Affects MFA licence counts and role definitions.'],
+['ASM-06','Estimate','COD payments','80% of parcels are COD (~240/day) at EGP 400 average = ~EGP 96,000/day.','AST-02','Directly drives SLE and ATLE for COD risks.'],
+['ASM-07','Assumption','Systems','Web dispatch portal + Android driver app on a central database.','AST-01, AST-03, AST-04','Determines attack surface.'],
+['ASM-08','Fact','Security budget','Total available security control budget is EGP 30,000.','AST-01 to AST-08 / Stage 3','Constrains control selection.'],
+['ASM-09','Rule','Fictional data','All customer PII, merchant bank accounts, driver names and incident logs are fictional sample data.','All stages','Prevents use of real people or live systems.'],
+['ASM-10','Estimate','Loss & control estimates','Asset values, % loss, annual frequencies and control prices are estimated for academic modelling.','AST-01 to AST-08 / Stage 2–3','Keeps calculations transparent in Q&A.'],
+['ASM-11','Assumption','Hub & route scoping','Drivers see only their assigned active parcels; hub staff only their hub unless granted cross-hub rights.','AST-01, AST-03, AST-04 / Stage 5','Gives the attributes for logic rules and access tests.'],
+['ASM-12','Rule','Regulatory scope','Mappings to PDPL 151/2020, ISO/IEC 27001:2022, NIST CSF 2.0, COBIT 2019, OWASP Top 10 are evidence-based alignment, not certification.','AST-01, AST-05 / Stage 4','Meets the deck rule on compliance mapping.'],
+['ASM-13','Estimate','Cash handover','Drivers hand COD cash to hub cashiers at end of shift (~EGP 2,400 per driver per day).','AST-02, AST-08','Defines daily cash exposure and the reconciliation checkpoint.'],
+['ASM-14','Assumption','Backups','Automated daily backups stored off-site; RPO = 24h.','AST-07, AST-01, AST-02','Defines how much data can be lost after ransomware.'],
+['ASM-15','Assumption','Hosting','Central systems hosted by a third-party cloud provider.','AST-01, AST-04, AST-07','If self-hosted, the company owns server and physical controls too.']];
+
+const EVID=[
+['E01','Evidence/E01_System_Diagram.png','System and data-flow diagram, 8 assets, external parties, 3 objectives','WP1 – Organization + assets (8)'],
+['E02','Evidence/E02_Parcel_and_COD_Flow.png','Parcel flow and COD cash flow','WP1 – Organization + assets (8)'],
+['E03','Evidence/E03_Decision_Tree_R2.png','Decision tree for R2 with expected cost, minimax and sensitivity','WP2 – Risk + decision (20)'],
+['E04','01_Business_and_Assets/Assets.xlsx','8 assets with owner, C/I/A and value; 3 goals; users and account types','WP1 – Organization + assets (8)'],
+['E05','01_Business_and_Assets/Assumptions.xlsx','5 facts + 15 assumptions with reason and source','WP1 / Report + evidence (9)'],
+['E06','02_Risks_and_Decisions/Risk_Register.xlsx','8 risks, risk matrix, residual scores after controls','WP2 – Risk + decision (20)'],
+['E07','02_Risks_and_Decisions/Financial_and_Decision.xlsx','SLE/ATLE, 7 control options, budget check, decision tree','WP2 – Risk + decision (20)'],
+['E08','01_Business_and_Assets/DeltaRoute_Phase1_2_Deck.pptx','Progress deck for Weeks 1–2 (15 slides)','Presentation (5)'],
+['E09+','Policies.docx, Compliance.xlsx, Access.xlsx, test screenshots, Incident.docx, Poster.png','Week 3–4 evidence (still to come)','WP3–WP6']];
+const RUBRIC=[['Org + assets',8,1],['Risk + decision',20,1],['Governance',14,0],['Compliance',10,0],['Access + testing',20,0],['Incident + awareness',14,0],['Report + evidence',9,0],['Presentation',5,0]];
+
+const GLOS={
+CIA:['CIA triad','Confidentiality (only the right people see it), Integrity (correct and not tampered with), Availability (works when needed). Each asset is rated H/M/L on each; the radar plots H=3, M=2, L=1.','السرية (اللي يشوفها الناس الصح بس)، السلامة (صحيحة ومحدش لعب فيها)، الإتاحة (شغالة وقت ما نحتاجها). كل أصل متقيّم عالي/متوسط/منخفض، والرادار بيرسم عالي=3 متوسط=2 منخفض=1.'],
+SLE:['SLE – single loss expectancy','Money lost in one incident: asset value × % lost per event. R2: 150,000 × 20% = EGP 30,000.','الخسارة في حادثة واحدة: قيمة الأصل × نسبة الخسارة. مثال R2: 150,000 × 20% = 30,000 جنيه.'],
+ATLE:['ATLE – annual loss expectancy','Expected loss per year: events per year × SLE (also called ALE). It is an average; a bad year can be much worse.','الخسارة المتوقعة في السنة: عدد الحوادث × SLE (اسمها ALE برضه). ده متوسط، والسنة الوحشة ممكن تبقى أسوأ بكتير.'],
+RES:['Residual loss','What is left after a control works: ATLE × (1 − effectiveness). Controls rarely remove risk completely.','اللي بيفضل بعد الضابط: ATLE × (1 − الفعالية). الضوابط نادرًا ما بتشيل الخطر بالكامل.'],
+BPE:['Benefit per EGP 1','Annual loss avoided ÷ control cost. Above 1 means the control saves more than it costs in year one.','الخسارة الممنوعة في السنة ÷ تكلفة الضابط. لو أكبر من 1 يبقى الضابط بيوفر أكتر من تمنه في أول سنة.'],
+SCORE:['Risk score','Likelihood (1–5) × impact (1–5). High 13–25: treat first. Medium 7–12: treat if budget allows, else accept with an in-house procedure. Low 1–6: accept and monitor.','الاحتمالية × التأثير. عالي 13–25: نعالجه الأول. متوسط 7–12: نعالجه لو فيه ميزانية وإلا نقبله بإجراء داخلي. منخفض 1–6: نقبله ونراقبه.'],
+MATRIX:['Risk heat map','Likelihood up the side, impact along the bottom; top-right is worst. "Movement" shows where each risk starts (ring) and where its funded control moves it (solid dot).','الاحتمالية على الجنب والتأثير تحت؛ أعلى اليمين الأسوأ. "الحركة" بتوري كل خطر كان فين (حلقة) وراح فين بعد الضابط (دايرة مليانة).'],
+EV:['Expected value','Probability-weighted average: Σ P(outcome) × loss. Expected total cost adds the control cost.','متوسط مرجّح بالاحتمالات: مجموع الاحتمال × الخسارة. التكلفة المتوقعة الكلية بتضيف تكلفة الضابط.'],
+MINIMAX:['Minimax','Pick the option whose worst case (cost + High-outcome loss) is least bad. A cautious, risk-averse rule.','اختار الاختيار اللي أسوأ حالة فيه (التكلفة + خسارة الحالة العالية) هي الأقل. قاعدة حذرة.'],
+SENS:['Sensitivity analysis','Change one uncertain input and check if the decision flips. The line chart sweeps P(High) from 0% to 60%; where lines cross, the best option changes.','بنغيّر مدخل واحد مش متأكدين منه ونشوف القرار بيتغير ولا لأ. الرسمة بتحرك P(عالي) من 0% لـ60%؛ لو الخطوط اتقاطعت يبقى أحسن اختيار اتغير.'],
+OPT:['Optimizer','Tries all 128 combinations of the 7 controls that fit the budget and reports the one that avoids the most loss. It ignores risk scores, law and resilience, so it is a check, not the answer.','بيجرب كل الـ128 تركيبة اللي تدخل في الميزانية ويطلع اللي بتمنع أكبر خسارة. مبيبصش على الدرجة ولا القانون ولا التعافي، فهو مراجعة مش إجابة نهائية.'],
+FRONT:['Efficient frontier','For every budget from 0 to 60k, the most yearly loss any affordable set of controls could avoid. Your plan is the coral dot: on the line means no set at that cost does better.','لكل ميزانية من 0 لـ60 ألف، أقصى خسارة سنوية ممكن أي مجموعة ضوابط تمنعها. خطتك هي النقطة الحمرا: لو على الخط يبقى مفيش مجموعة بنفس التكلفة بتعمل أحسن.'],
+COD:['COD – cash on delivery','The driver collects cash and hands it to the hub cashier at shift end. About 80% of DeltaRoute parcels.','السواق بيحصّل الكاش ويسلمه للكاشير آخر الوردية. حوالي 80% من الشحنات.'],
+BYOD:['BYOD – bring your own device','Drivers use their own phones, so the company must protect sessions and data on devices it does not own.','السواقين بيستخدموا موبايلاتهم، فالشركة لازم تحمي الجلسات والبيانات على أجهزة مش ملكها.'],
+MFA:['MFA – multi-factor authentication','Login needs a second proof on top of the password, so a stolen password alone is not enough.','الدخول محتاج إثبات تاني غير الباسورد، فالباسورد المسروق لوحده مايكفيش.'],
+PDPL:['PDPL – Egypt Law 151/2020','Egypt\'s Personal Data Protection Law. Customer phones and addresses and merchant bank details are personal data under it.','قانون حماية البيانات الشخصية المصري 151 لسنة 2020. أرقام وعناوين العملاء وبيانات بنوك التجار بيانات شخصية تحته.'],
+RPO:['RPO – recovery point objective','The most data you accept to lose, in time. Daily backups give RPO = 24 hours.','أقصى بيانات نقبل نخسرها بالوقت. الباك أب اليومي = RPO 24 ساعة.'],
+TREAT:['Mitigate vs accept','Mitigate = fund a control. Accept = consciously live with the risk, here with a free in-house procedure whose effect is not counted.','التخفيف = نمول ضابط. القبول = نعيش مع الخطر عن وعي، هنا بإجراء داخلي مجاني مش بنحسب أثره.']};
+
+const PRESETS=[
+{id:'base',en:'Team baseline',ar:'أرقام الفريق',note:['The numbers in the team\'s workbooks.','نفس أرقام ملفات الفريق.'],f:s=>s},
+{id:'bad',en:'Bad year +50%',ar:'سنة وحشة +50%',note:['Every risk happens 1.5× as often.','كل خطر بيحصل مرة ونص أكتر.'],f:s=>(s.fm=150,s)},
+{id:'cut',en:'Budget cut to 20k',ar:'الميزانية 20 ألف',note:['The plan is over budget: switch controls off or apply an optimizer pick in the Controls tab.','الخطة عدّت الميزانية: اقفل ضوابط أو طبّق اختيار الـoptimizer في تاب الضوابط.'],f:s=>(s.budget=20000,s)},
+{id:'more',en:'Extra 10k',ar:'10 آلاف زيادة',note:['Budget 40k, so C5 and C6 are funded too (what-if residuals for R6, R8).','ميزانية 40 ألف، فـC5 و C6 اتمولوا (قيم متبقية افتراضية لـR6 و R8).'],f:s=>(s.budget=40000,s.ctl.C5.sel=1,s.ctl.C6.sel=1,s)},
+{id:'weak',en:'Controls 25% weaker',ar:'الضوابط أضعف 25%',note:['Every control removes 25% less loss.','كل ضابط بيشيل خسارة أقل بـ25%.'],f:s=>(s.em=75,s)},
+{id:'none',en:'Do nothing',ar:'منعملش حاجة',note:['No controls: the full expected loss stays with the company.','مفيش ضوابط: الشركة شايلة الخسارة كلها.'],f:s=>(Object.values(s.ctl).forEach(c=>c.sel=0),s)}];
+
+const TABS=[
+['overview','Overview','نظرة عامة','<path d="M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z" fill="currentColor"/>'],
+['company','Company','الشركة','<path d="M4 21V7l8-4 8 4v14M9 21v-6h6v6" fill="none" stroke="currentColor" stroke-width="2"/>'],
+['assets','Assets','الأصول','<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2"/>'],
+['risks','Risks','المخاطر','<path d="M12 3l10 18H2z M12 10v5M12 18v.5" fill="none" stroke="currentColor" stroke-width="2"/>'],
+['money','Loss model','نموذج الخسائر','<path d="M3 17l6-6 4 4 8-8M15 7h6v6" fill="none" stroke="currentColor" stroke-width="2"/>'],
+['controls','Controls & budget','الضوابط والميزانية','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="2"/>'],
+['decision','Decision tree','شجرة القرار','<path d="M4 12h5M9 12l5-6h6M9 12l5 6h6M9 12h11" fill="none" stroke="currentColor" stroke-width="2"/>'],
+['evidence','Evidence','الأدلة','<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7" fill="none" stroke="currentColor" stroke-width="2"/>']];
+
+const base=()=>({budget:30000,fm:100,em:100,mx:'move',rf:'all',rs:'id',af:'all',cia:'AST-02',
+ av:Object.fromEntries(ASSETS.map(a=>[a.id,a.v])),
+ rk:Object.fromEntries(RISKS.map(r=>[r.id,{L:r.L,I:r.I,p:r.p,f:r.f,e:r.e}])),
+ ctl:Object.fromEntries(CTRLS.map(c=>[c.id,{cost:c.cost,sel:c.sel}])),
+ tr:{pL:.25,pH:.25,bCost:3000,bEff:.4},preset:'base'});
+let S=base();
+const KEY='deltaroute-grc-v1';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.rk&&s.ctl)S=Object.assign(base(),s)}catch(e){}
+try{lang=localStorage.getItem(KEY+'-lang')||'en'}catch(e){}
+const hist=[];let last=JSON.stringify(S);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function commit(){const now=JSON.stringify(S);if(now!==last){hist.push(last);if(hist.length>60)hist.shift();last=now}save()}
+
+const rate=s=>s>=13?'High':s>=7?'Medium':'Low';
+function model(st,over){
+ const s=over?Object.assign({},st,over):st,fm=s.fm/100,em=s.em/100,R={};
+ for(const r of RISKS){const x=s.rk[r.id],val=s.av[r.as],sle=val*x.p,f=x.f*fm,atle=sle*f,eff=Math.min(.95,x.e*em);
+  const sel=!!s.ctl[r.c].sel,pot=atle*eff,av=sel?pot:0,score=x.L*x.I,rL=sel?Math.min(r.rL,x.L):x.L,rI=sel?Math.min(r.rI,x.I):x.I;
+  R[r.id]={val,sle,f,atle,eff,sel,pot,av,res:atle-av,score,rating:rate(score),rL,rI,rs:rL*rI,rr:rate(rL*rI),est:sel&&r.est}}
+ const C={};
+ for(const c of CTRLS){const x=s.ctl[c.id],av=c.r.reduce((t,id)=>t+R[id].pot,0);C[c.id]={cost:x.cost,sel:!!x.sel,av,net:av-x.cost,bpe:x.cost?av/x.cost:0}}
+ Object.keys(C).sort((a,b)=>C[b].bpe-C[a].bpe).forEach((id,i)=>C[id].rank=i+1);
+ const sum=(o,f)=>Object.values(o).reduce((t,v)=>t+f(v),0);
+ const tot={atle:sum(R,r=>r.atle),av:sum(R,r=>r.av),res:sum(R,r=>r.res),spend:sum(C,c=>c.sel?c.cost:0),allCost:sum(C,c=>c.cost)};
+ tot.left=s.budget-tot.spend;tot.net=tot.av-tot.spend;tot.roi=tot.spend?tot.av/tot.spend:0;
+ tot.hiB=RISKS.filter(r=>R[r.id].rating==='High').length;tot.hiA=RISKS.filter(r=>R[r.id].rr==='High').length;
+ tot.sB=sum(R,r=>r.score);tot.sA=sum(R,r=>r.rs);
+ return {R,C,tot,s}}
+function best(m,budget,needHigh){const ids=CTRLS.map(c=>c.id),hi=new Set(RISKS.filter(r=>m.R[r.id].rating==='High').map(r=>r.c));let b=null;
+ for(let mask=0;mask<128;mask++){let cost=0,av=0;const set=[];ids.forEach((id,i)=>{if(mask>>i&1){cost+=m.C[id].cost;av+=m.C[id].av;set.push(id)}});
+  if(cost>budget)continue;if(needHigh&&![...hi].every(h=>set.includes(h)))continue;if(!b||av>b.av+1e-9||(Math.abs(av-b.av)<1e-9&&cost<b.cost))b={set,cost,av}}return b}
+function tree(m,o={}){
+ const s=m.s,pH=o.pH??s.tr.pH,pL=o.pL??s.tr.pL,pT=Math.max(0,1-pH-pL),r2=m.R.R2,sle=r2.sle,fm=s.fm/100,ev=[1,2,3].map(n=>n*fm),pr=[pL,pT,pH];
+ const opts=[{id:'A',en:'Accept the risk',ar:'نقبل الخطر',sn:'Accept',sa:'نقبل',cost:0,eff:0},{id:'B',en:'Daily reconciliation only',ar:'مطابقة يومية بس',sn:'Reconciliation only',sa:'مطابقة بس',cost:s.tr.bCost,eff:s.tr.bEff},{id:'C',en:'Two-person handover + reconciliation + bags',ar:'تسليم بشخصين + مطابقة + أكياس',sn:'Full control (C3)',sa:'تحكم كامل (C3)',cost:s.ctl.C3.cost,eff:o.cEff??r2.eff}];
+ for(const x of opts){x.loss=ev.map(n=>n*sle*(1-x.eff));x.el=x.loss.reduce((t,l,i)=>t+l*pr[i],0);x.tot=x.cost+x.el;x.worst=x.cost+x.loss[2]}
+ return {opts,best:opts.reduce((a,b)=>b.tot<a.tot?b:a),mm:opts.reduce((a,b)=>b.worst<a.worst?b:a),pr,ev,sle,pT}}
+
+const tip=$('tip');
+function showTip(el,html){tip.innerHTML=html;tip.style.display='block';const b=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ let x=Math.min(Math.max(8,b.left+b.width/2-w/2),innerWidth-w-8),y=b.bottom+8;if(y+h>innerHeight-8)y=b.top-h-8;tip.style.left=x+'px';tip.style.top=Math.max(8,y)+'px'}
+const hideTip=()=>tip.style.display='none';
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){const d=GLOS[g.dataset.g];if(d){e.stopPropagation();showTip(g,'<b>'+esc(d[0])+'</b>'+esc(lang==='ar'?d[2]:d[1]))}return}if(!e.target.closest('.dot'))hideTip()});
+addEventListener('scroll',hideTip,{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+
+/* charts */
+const CH={},hasChart=typeof Chart!=='undefined';let K=null;
+function col(){const p=document.createElement('i');document.body.appendChild(p);const r={};for(const v of['ink','mute','line','teal','coral','apri','violet','gold','sf','sf2']){p.style.color='var(--'+v+')';r[v]=getComputedStyle(p).color}p.remove();return r}
+const alpha=(c,a)=>c.startsWith('rgba')?c:c.replace('rgb(','rgba(').replace(')',','+a+')');
+function chart(id,type,data,opt={}){if(!hasChart)return;const el=$(id);if(!el||!el.offsetParent)return;
+ const bl={labels:{color:K.ink,boxWidth:12,boxHeight:12,useBorderRadius:true,borderRadius:3,font:{size:13,weight:'700'}}},bt={backgroundColor:K.ink,titleColor:K.sf,bodyColor:K.sf,padding:10,cornerRadius:10,titleFont:{weight:'800'}};
+ const pl=opt.plugins||{};
+ const o=Object.assign({responsive:true,maintainAspectRatio:false,animation:{duration:450}},opt,{plugins:Object.assign({},pl,{legend:Object.assign({},bl,pl.legend||{},{labels:Object.assign({},bl.labels,(pl.legend||{}).labels||{})}),tooltip:Object.assign({},bt,pl.tooltip||{})})});
+ const c=CH[id];if(c&&c.config.type===type&&c.canvas===el){c.data=data;c.options=o;c.update();return}
+ if(c)c.destroy();CH[id]=new Chart(el,{type,data,options:o})}
+const ax=x=>Object.assign({grid:{color:K.line,drawTicks:false},border:{display:false}},x||{},{ticks:Object.assign({color:K.mute,font:{size:12.5},padding:6},(x||{}).ticks||{})});
+const egT={callback:v=>kk(v)};
+const rc=s=>s>=13?K.coral:s>=7?K.apri:K.teal;
+const wrapL=(l,n)=>l.split(' ').reduce((a,w)=>{const L=a[a.length-1];if(L&&(L+' '+w).length>n)a.push(w);else a[a.length-1]=(L?L+' ':'')+w;return a},['']);
+
+let tab='overview',openRisk=null;
+function build(){
+ document.documentElement.lang=lang;document.documentElement.dataset.lang=lang;$('app').dir=lang==='ar'?'rtl':'ltr';
+ K=col();if(hasChart){Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;Chart.defaults.color=K.mute}
+ $('tabNav').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-tab="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[3]}</svg>${esc(T(t[1],t[2]))}</a>`).join('');
+ $('budget').value=S.budget;$('fm').value=S.fm;$('em').value=S.em;
+ $('pH').value=Math.round(S.tr.pH*100);$('pL').value=Math.round(S.tr.pL*100);$('bCost').value=S.tr.bCost;$('bEff').value=Math.round(S.tr.bEff*100);
+ $('presets').innerHTML=PRESETS.map(p=>`<button data-p="${p.id}" class="${S.preset===p.id?'on':''}">${esc(T(p.en,p.ar))}</button>`).join('');
+ const pn=PRESETS.find(p=>p.id===S.preset);$('presetNote').textContent=pn?T(pn.note[0],pn.note[1]):T('Custom scenario: your own edits.','سيناريو مخصص: تعديلاتك انت.');
+ document.querySelectorAll('#mxMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mx));
+ $('facts').innerHTML=[['~70',T('people: 40 drivers + ~30 office staff','شخص: 40 سواق + ~30 موظف مكتب'),'ASM-04/05'],['2',T('hubs, Cairo and Mansoura, on one cloud backend','فرع، القاهرة والمنصورة، على سيستم كلاود واحد'),'ASM-02, ASM-15'],['~300',T('parcels a day, 80% paid cash on delivery','شحنة في اليوم، 80% منها تحصيل عند الاستلام'),'ASM-03, ASM-06'],['EGP 96k',T('COD cash collected per day, ~2,400 per driver','كاش بيتحصل في اليوم، ~2,400 لكل سواق'),'ASM-06, ASM-13'],['EGP 790k',T('estimated value of the 8 information assets','القيمة التقديرية للـ8 أصول'),'Assets.xlsx'],['EGP 30k',T('one-time security budget (fictional cap)','ميزانية أمن لمرة واحدة (سقف خيالي)'),'ASM-08']]
+  .map(f=>`<div class="card kpi"><div class="v" style="color:var(--teal)">${esc(f[0])}</div><div class="d" style="color:var(--ink);font-size:15px">${esc(f[1])}</div><div class="d">${esc(f[2])}</div></div>`).join('');
+ $('goals').innerHTML=GOALS.map(g=>`<div class="card"><span class="pill r-Low">${g.id}</span><h3 style="margin:10px 0 6px">${esc(T(g.en,g.ar))}</h3><p class="small"><b>${T('Assets','الأصول')}:</b> ${g.as.join(', ')}</p><p class="small mute"><b>KPI:</b> ${esc(g.kpi)}</p></div>`).join('');
+ $('users').tBodies[0].innerHTML=USERS.map(u=>`<tr>${u.map((c,i)=>`<td${i===1?' class="n"':''}>${i===0?'<b>'+esc(c)+'</b>':esc(c)}</td>`).join('')}</tr>`).join('');
+ $('ciaSel').innerHTML=ASSETS.map(a=>`<option value="${a.id}"${a.id===S.cia?' selected':''}>${a.id} ${esc(a.n)}</option>`).join('');
+ $('assetCards').innerHTML=ASSETS.map(a=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="pill r-Low">${a.id}</span><span><span class="cia ${a.c}">C·${a.c}</span><span class="cia ${a.i}">I·${a.i}</span><span class="cia ${a.a}">A·${a.a}</span></span></div>
+  <h3 style="margin:10px 0 2px">${esc(a.n)}</h3><p class="small mute">${esc(a.cat)} · ${T('Owner','المسؤول')}: ${esc(a.own)}</p><p class="small">${esc(a.why)}</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><label class="small" for="av-${a.id}"><b>${T('Value (EGP)','القيمة (جنيه)')}</b></label><input type="number" id="av-${a.id}" data-av="${a.id}" min="0" step="5000" value="${S.av[a.id]}"></div>
+  <p class="small" style="margin-top:10px"><span class="mute">${T('Risks on it','المخاطر عليه')}:</span> <span id="ar-${a.id}"></span></p></div>`).join('');
+ $('rf').innerHTML=[['all',T('All','الكل')],['High',T('High before','عالي قبل')],['Medium',T('Medium before','متوسط قبل')],['open',T('Still High or Medium after','لسه عالي أو متوسط بعد')]].map(f=>`<button data-rf="${f[0]}" class="${S.rf===f[0]?'on':''}">${f[1]}</button>`).join('');
+ $('rs').value=S.rs;$('rq').placeholder=T('Search risks…','دوّر في المخاطر…');$('aq').placeholder=T('Search facts and assumptions…','دوّر في الحقائق والافتراضات…');
+ buildRiskTable();
+ $('lt').tBodies[0].innerHTML=RISKS.map(r=>{const x=S.rk[r.id];return `<tr><td><b>${r.id}</b> <span class="small mute">${esc(r.sh)}</span></td><td class="n" id="lv-${r.id}"></td>
+  <td class="n"><input type="number" aria-label="${r.id} percent lost" data-rk="${r.id}" data-k="p" min="0" max="100" step="1" value="${Math.round(x.p*100)}"></td><td class="n" id="ls-${r.id}"></td>
+  <td class="n"><input type="number" aria-label="${r.id} events per year" data-rk="${r.id}" data-k="f" min="0" max="50" step="0.1" value="${x.f}"></td><td class="n" id="la-${r.id}"></td><td id="lc-${r.id}"></td>
+  <td class="n"><input type="number" aria-label="${r.id} effectiveness" data-rk="${r.id}" data-k="e" min="0" max="95" step="5" value="${Math.round(x.e*100)}"></td><td class="n" id="lav-${r.id}"></td><td class="n" id="lr-${r.id}"></td></tr>`}).join('');
+ $('ctlCards').innerHTML=CTRLS.map(c=>`<div class="card ctl" id="ctl-${c.id}"><div class="tp"><div><span class="pill r-Low">${c.id}</span> <span class="small mute">${T('covers','بيغطي')} ${c.r.join(', ')}</span></div><button class="sw2" data-ctl="${c.id}" aria-pressed="false" aria-label="Fund ${c.id}"></button></div>
+  <h3>${esc(c.n)}</h3>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><label class="small" for="cc-${c.id}"><b>${T('Cost (EGP)','التكلفة (جنيه)')}</b></label><input type="number" id="cc-${c.id}" data-cc="${c.id}" min="0" step="500" value="${S.ctl[c.id].cost}"></div>
+  <div class="stat" id="cs-${c.id}"></div><div class="mini"><i id="cm-${c.id}"></i></div><p class="small mute" style="margin:0">${esc(c.why)}</p></div>`).join('');
+ buildAsm();
+ $('et').tBodies[0].innerHTML=EVID.map(e=>`<tr>${e.map((c,i)=>`<td>${i===0?'<b>'+esc(c)+'</b>':esc(c)}</td>`).join('')}</tr>`).join('');
+ $('gl').innerHTML=Object.values(GLOS).map(g=>`<div class="card"><h3>${esc(g[0])}</h3><p class="small">${esc(T(g[1],g[2]))}</p></div>`).join('');
+ showTab(tab);
+}
+function buildRiskTable(){
+ const m=model(S),q=($('rq').value||'').toLowerCase();
+ const list=RISKS.filter(r=>{const x=m.R[r.id];if((S.rf==='High'||S.rf==='Medium')&&x.rating!==S.rf)return false;if(S.rf==='open'&&x.rr==='Low')return false;return !q||(r.id+' '+r.s+' '+r.th+' '+r.wk+' '+r.own+' '+r.as).toLowerCase().includes(q)});
+ list.sort({id:(a,b)=>a.id.localeCompare(b.id),score:(a,b)=>m.R[b.id].score-m.R[a.id].score,rscore:(a,b)=>m.R[b.id].rs-m.R[a.id].rs,atle:(a,b)=>m.R[b.id].atle-m.R[a.id].atle}[S.rs]);
+ const sel=(id,k,v)=>`<select aria-label="${id} ${k}" data-rk="${id}" data-k="${k}">${[1,2,3,4,5].map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('')}</select>`;
+ $('rt').tBodies[0].innerHTML=list.length?list.map(r=>{const x=S.rk[r.id];return `<tr class="rk" data-open="${r.id}" id="row-${r.id}" tabindex="0"><td><b>${r.id}</b></td><td>${esc(r.s)}</td><td>${r.as}${r.ax?' <span class="mute">'+r.ax+'</span>':''}</td>
+  <td class="n">${sel(r.id,'L',x.L)}</td><td class="n">${sel(r.id,'I',x.I)}</td><td class="n" id="rb-${r.id}"></td><td><b>${r.c}</b></td><td class="n" id="ra-${r.id}"></td><td id="rtr-${r.id}"></td><td>${esc(r.own)}</td></tr>
+  <tr class="det" id="det-${r.id}" ${openRisk===r.id?'':'hidden'}><td colspan="10"><div class="grid g3">
+  <div><b>${T('Threat','التهديد')}</b><p class="small">${esc(r.th)}</p><b>${T('Weakness','الثغرة')}</b><p class="small">${esc(r.wk)}</p></div>
+  <div><b>${T('Impact','التأثير')}</b><p class="small">${esc(r.im)}</p><b>${T('Why this score','ليه الدرجة دي')}</b><p class="small">${esc(r.why)}</p></div>
+  <div><b>${T('After the control','بعد الضابط')}</b><p class="small">${esc(r.rw)}</p><p class="small" id="dm-${r.id}"></p></div></div></td></tr>`}).join(''):`<tr><td colspan="10">${T('No risk matches. Clear the search or pick "All".','مفيش خطر مطابق. امسح البحث أو اختار "الكل".')}</td></tr>`;
+}
+function buildAsm(){
+ const q=($('aq').value||'').toLowerCase(),f=S.af||'all';
+ $('af').innerHTML=[['all',T('All','الكل')],['Fact',T('Facts & rules','حقائق وقواعد')],['Assumption',T('Assumptions','افتراضات')],['Estimate',T('Estimates','تقديرات')]].map(x=>`<button data-af="${x[0]}" class="${f===x[0]?'on':''}">${x[1]}</button>`).join('');
+ const rows=ASM.filter(a=>(f==='all'||a[1]===f||(f==='Fact'&&a[1]==='Rule'))&&(!q||a.join(' ').toLowerCase().includes(q)));
+ $('at').tBodies[0].innerHTML=rows.length?rows.map(a=>`<tr><td><b>${a[0]}</b><br><span class="small mute">${a[1]}</span></td><td>${esc(a[2])}</td><td>${esc(a[3])}</td><td class="small">${esc(a[4])}</td><td class="small mute">${esc(a[5])}</td></tr>`).join(''):`<tr><td colspan="5">${T('Nothing matches.','مفيش نتايج.')}</td></tr>`;
+}
+function showTab(id){if(!TABS.some(t=>t[0]===id))id='overview';tab=id;
+ document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!==id);
+ document.querySelectorAll('#tabNav a').forEach(a=>{if(a.dataset.tab===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ update()}
+
+const pill=(sc,r)=>`<span class="pill r-${r}">${sc} ${r}</span>`;
+function update(){
+ const m=model(S),t=m.tot,C=m.C,over=t.left<0;
+ $('budgetV').textContent=eg(S.budget);$('fmV').textContent=S.fm+'%';$('emV').textContent=S.em+'%';
+ for(const id of['bm','bm2']){const b=$(id);b.style.width=Math.min(100,S.budget?t.spend/S.budget*100:100)+'%';b.classList.toggle('over',over)}
+ const pn=PRESETS.find(p=>p.id===S.preset);
+ $('labSum').innerHTML=`<span class="chip"><i></i>${esc(pn?T(pn.en,pn.ar):T('Custom scenario','سيناريو مخصص'))}</span><span class="chip${over?' warn':''}"><i></i>${T('Budget','الميزانية')} ${k(t.spend)} / ${k(S.budget)}</span><span class="chip"><i></i>${T('Frequency','الحوادث')} ${S.fm}%</span><span class="chip"><i></i>${T('Control strength','كفاءة الضوابط')} ${S.em}%</span><span class="chip"><i></i>${CTRLS.filter(c=>C[c.id].sel).map(c=>c.id).join(' ')||T('no controls','مفيش ضوابط')}</span>`;
+ ({overview:upOverview,company:upCompany,assets:upAssets,risks:upRisks,money:upMoney,controls:upControls,decision:upDecision,evidence:upEvidence})[tab](m);
+}
+function upOverview(m){const t=m.tot,R=m.R,C=m.C,over=t.left<0,cut=t.atle?t.av/t.atle:0;
+ $('heroBadge').textContent=T(`${t.hiB} High risks → ${t.hiA} after controls`,`${t.hiB} مخاطر عالية ← ${t.hiA} بعد الضوابط`);
+ $('headline').textContent=t.spend===0?T(`With no controls, DeltaRoute expects to lose ${k(t.atle)} a year`,`من غير ضوابط، ديلتا روت متوقع تخسر ${k(t.atle)} في السنة`):T(`${k(t.spend)} of controls cuts DeltaRoute's expected yearly loss by ${pc(cut)}`,`ضوابط بـ${k(t.spend)} بتقلل خسارة ديلتا روت المتوقعة في السنة ${pc(cut)}`);
+ $('sub').textContent=T(`${over?'Over budget by '+eg(-t.left)+'. ':eg(t.left)+' left in reserve. '}Every EGP spent avoids about EGP ${t.roi.toFixed(1)} of loss in year one; net benefit ${eg(t.net)}.`,`${over?'زيادة عن الميزانية '+eg(-t.left)+'. ':'فاضل '+eg(t.left)+' احتياطي. '}كل جنيه بيمنع حوالي ${t.roi.toFixed(1)} جنيه خسارة في أول سنة؛ صافي المكسب ${eg(t.net)}.`);
+ $('k-atle').textContent=k(t.atle);$('k-av').textContent=k(t.av);$('k-res').textContent=k(t.res);
+ $('cutA').textContent=T(`${pc(cut)} removed`,`${pc(cut)} اتشال`);$('cutR').textContent=T(`${pc(1-cut)} remains`,`${pc(1-cut)} باقي`);$('cutBarA').style.width=cut*100+'%';$('cutBarR').style.width=(1-cut)*100+'%';
+ $('heroMini').innerHTML=[[t.hiB+' → '+t.hiA,T('High risks','مخاطر عالية')],[CTRLS.filter(c=>C[c.id].sel).length+' / 7',T('controls funded','ضوابط ممولة')],[t.spend?t.roi.toFixed(1)+'×':'—',T('return per EGP','عائد لكل جنيه')],[eg(96000).replace('EGP ','')+'',T('EGP cash at risk daily','جنيه كاش معرض يوميًا')]].map(x=>`<div style="background:var(--sf2);border:1px solid var(--line);border-radius:14px;padding:10px 12px"><div class="num" style="font-size:20px">${esc(x[0])}</div><div class="small mute">${esc(x[1])}</div></div>`).join('');
+ const kp=[[T('Net benefit, year 1','صافي المكسب، سنة 1'),eg(t.net),T('net benefit as incidents go from 50% to 200%','صافي المكسب لما الحوادث تروح من 50% لـ200%'),t.net>=0?'up':'dn'],[T('Return per EGP 1','العائد لكل جنيه'),t.spend?t.roi.toFixed(2)+'×':'—',T('return as control strength goes 50% → 130%','العائد لما كفاءة الضوابط تروح من 50% لـ130%'),'up'],[T('Total risk score','مجموع درجات الخطر'),t.sB+' → '+t.sA,T(`${pc(t.sB?1-t.sA/t.sB:0)} lower · score drop per risk`,`أقل بـ${pc(t.sB?1-t.sA/t.sB:0)} · النزول لكل خطر`),'up'],[T('Budget','الميزانية'),k(t.spend)+' / '+kk(S.budget),over?T('over budget','زيادة عن الميزانية'):T(`${eg(t.left)} reserve · best avoidable by budget`,`${eg(t.left)} احتياطي · أقصى منع حسب الميزانية`),over?'dn':'up']];
+ $('kpis').innerHTML=kp.map((x,i)=>`<div class="card kpi sp"><div class="l">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="d"><span class="${x[3]}">${esc(x[2])}</span></div><div class="spk"><canvas id="spk${i}"></canvas></div></div>`).join('');
+ for(let i=0;i<4;i++){if(CH['spk'+i]){CH['spk'+i].destroy();delete CH['spk'+i]}}
+ const fr=[50,75,100,125,150,175,200],ems=[50,70,90,110,130],bs=[0,10000,20000,30000,40000,50000,60000];
+ const sp=[fr.map(f=>model(S,{fm:f}).tot.net),ems.map(e=>model(S,{em:e}).tot.roi),RISKS.map(r=>R[r.id].score-R[r.id].rs),bs.map(b=>best(m,b,false).av)];
+ sp.forEach((d,i)=>chart('spk'+i,'line',{labels:d.map((_,j)=>j),datasets:[{data:d,borderColor:i===2?K.coral:K.teal,backgroundColor:alpha(i===2?K.coral:K.teal,.14),fill:true,tension:.4,pointRadius:0,borderWidth:2}]},{animation:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}}}));
+ drawMx(m);
+ const ord=RISKS.slice().sort((a,b)=>R[b.id].atle-R[a.id].atle),top=ord[0];
+ $('ovMoneyH').textContent=T(`${top.id} (${top.sh}) is the biggest exposure: ${pc(R[top.id].atle/t.atle)} of expected loss`,`${top.id} (${top.sh}) أكبر تعرّض: ${pc(R[top.id].atle/t.atle)} من الخسارة المتوقعة`);
+ chart('cOvStack','bar',{labels:ord.map(r=>r.id+' · '+r.sh),datasets:[{label:T('Avoided','ممنوع'),data:ord.map(r=>R[r.id].av),backgroundColor:K.teal,borderRadius:6,borderSkipped:false},{label:T('Residual','متبقي'),data:ord.map(r=>R[r.id].res),backgroundColor:K.coral,borderRadius:6,borderSkipped:false}]},
+  {indexAxis:'y',scales:{x:ax({stacked:true,ticks:egT}),y:ax({stacked:true,grid:{display:false},ticks:{color:K.ink,font:{size:12.5,weight:'700'},callback:function(v){const l=this.getLabelForValue(v);return innerWidth<640?l.split(' · ')[0]:l}}})},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+eg(c.raw)}}}});
+ const pal=[K.coral,K.apri,K.teal,K.violet,K.gold,alpha(K.coral,.5),alpha(K.teal,.5),alpha(K.violet,.5)];
+ chart('cOvDonut','doughnut',{labels:ord.map(r=>r.id+' '+r.sh),datasets:[{data:ord.map(r=>Math.round(R[r.id].atle)),backgroundColor:pal,borderColor:K.sf,borderWidth:3,hoverOffset:8}]},
+  {cutout:'64%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:12}}},tooltip:{callbacks:{label:c=>c.label+': '+eg(c.raw)+' ('+pc(c.raw/t.atle)+')'}}}});
+ $('ovRiskH').textContent=T(`Total risk score falls from ${t.sB} to ${t.sA}`,`مجموع درجات الخطر بينزل من ${t.sB} لـ${t.sA}`);
+ chart('cOvScore','bar',{labels:RISKS.map(r=>r.id),datasets:[{label:T('Before','قبل'),data:RISKS.map(r=>R[r.id].score),backgroundColor:RISKS.map(r=>alpha(rc(R[r.id].score),.3)),borderColor:RISKS.map(r=>rc(R[r.id].score)),borderWidth:1.5,borderRadius:6},{label:T('After','بعد'),data:RISKS.map(r=>R[r.id].rs),backgroundColor:RISKS.map(r=>rc(R[r.id].rs)),borderRadius:6}]},
+  {scales:{y:ax({max:25,ticks:{stepSize:5}}),x:ax({grid:{display:false},ticks:{color:K.ink,font:{weight:'700'}}})},plugins:{tooltip:{callbacks:{title:c=>{const r=RISKS[c[0].dataIndex];return r.id+' · '+r.sh},label:c=>c.dataset.label+': '+c.raw+' ('+rate(c.raw)+')'}}}});
+ const used=Math.min(t.spend,S.budget),rest=Math.max(0,S.budget-t.spend);
+ chart('cOvGauge','doughnut',{labels:[T('Spent','مصروف'),T('Reserve','احتياطي'),T('Over','زيادة')],datasets:[{data:[used,rest,over?-t.left:0],backgroundColor:[K.teal,K.sf2,K.coral],borderColor:K.sf,borderWidth:2}]},{rotation:-90,circumference:180,cutout:'76%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+eg(c.raw)}}}});
+ $('gaugeTxt').innerHTML=`<div class="big" style="color:${over?'var(--coral)':'var(--ink)'}">${pc(S.budget?t.spend/S.budget:0)}</div><div class="small mute">${eg(t.spend)} ${T('of','من')} ${eg(S.budget)}</div>`;
+ $('ovCtl').innerHTML=CTRLS.map(c=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px"><span><b>${c.id}</b> ${esc(c.sh)}</span><span class="${C[c.id].sel?'up':'mute'}">${C[c.id].sel?k(C[c.id].cost):T('not funded','مش ممول')}</span></div>`).join('');
+}
+function upCompany(){
+ chart('cParcels','doughnut',{labels:[T('COD parcels ~240 (× EGP 400 = 96k/day)','شحنات تحصيل ~240 (× 400 = 96 ألف/يوم)'),T('Prepaid parcels ~60','شحنات مدفوعة مسبقًا ~60')],datasets:[{data:[240,60],backgroundColor:[K.coral,K.teal],borderColor:K.sf,borderWidth:3}]},{cutout:'62%',plugins:{legend:{position:'bottom'}}});
+ const iu=USERS.filter(u=>typeof u[1]==='number');
+ chart('cUsers','bar',{labels:iu.map(u=>u[0]),datasets:[{label:T('People','أشخاص'),data:iu.map(u=>u[1]),backgroundColor:iu.map(u=>/Privileged/.test(u[2])?K.coral:u[1]>=40?K.teal:K.violet),borderRadius:6}]},
+  {indexAxis:'y',scales:{x:ax(),y:ax({grid:{display:false},ticks:{color:K.ink,font:{size:12.5,weight:'700'}}})},plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:c=>iu[c.dataIndex][5]}}}});
+}
+function upAssets(m){const R=m.R,byA={};for(const r of RISKS)(byA[r.as]=byA[r.as]||[]).push(r.id);
+ const tv=ASSETS.reduce((s,a)=>s+S.av[a.id],0),top=ASSETS.slice().sort((a,b)=>S.av[b.id]-S.av[a.id])[0];
+ $('assetsH').textContent=T(`8 assets worth ${k(tv)}; ${top.n} is the most valuable`,`8 أصول قيمتهم ${k(tv)}؛ ${top.n} هو الأغلى`);
+ const res=a=>(byA[a]||[]).reduce((s,r)=>s+R[r].res,0),av=a=>(byA[a]||[]).reduce((s,r)=>s+R[r].av,0);
+ chart('cAssetVal','bar',{labels:ASSETS.map(a=>a.id),datasets:[{type:'line',label:T('Residual loss / yr','الخسارة المتبقية/سنة'),data:ASSETS.map(a=>res(a.id)),borderColor:K.coral,backgroundColor:K.coral,pointRadius:5,pointHoverRadius:7,tension:.3,yAxisID:'y1'},{type:'line',label:T('Avoided / yr','الممنوع/سنة'),data:ASSETS.map(a=>av(a.id)),borderColor:K.teal,backgroundColor:K.teal,pointRadius:5,tension:.3,borderDash:[5,4],yAxisID:'y1'},{label:T('Asset value','قيمة الأصل'),data:ASSETS.map(a=>S.av[a.id]),backgroundColor:alpha(K.violet,.7),borderRadius:6,yAxisID:'y'}]},
+  {scales:{y:ax({ticks:egT,title:{display:true,text:T('value','القيمة'),color:K.mute}}),y1:ax({position:'right',grid:{display:false},ticks:egT,title:{display:true,text:T('loss / yr','خسارة/سنة'),color:K.mute}}),x:ax({grid:{display:false},ticks:{color:K.ink,font:{weight:'700'},callback:function(v){return this.getLabelForValue(v).slice(4)}}})},plugins:{tooltip:{callbacks:{title:c=>{const a=ASSETS[c[0].dataIndex];return a.id+' · '+a.n},label:c=>c.dataset.label+': '+eg(c.raw)}}}});
+ const lv={H:3,M:2,L:1},a=ASSETS.find(x=>x.id===S.cia)||ASSETS[1],avg=['c','i','a'].map(f=>ASSETS.reduce((s,x)=>s+lv[x[f]],0)/8);
+ chart('cCia','radar',{labels:[T('Confidentiality','السرية'),T('Integrity','السلامة'),T('Availability','الإتاحة')],datasets:[{label:a.id+' '+a.n,data:['c','i','a'].map(f=>lv[a[f]]),borderColor:K.coral,backgroundColor:alpha(K.coral,.25),pointBackgroundColor:K.coral,borderWidth:2},{label:T('Average of 8 assets','متوسط الـ8 أصول'),data:avg,borderColor:K.teal,backgroundColor:alpha(K.teal,.1),borderDash:[5,4],pointRadius:0,borderWidth:2}]},
+  {scales:{r:{min:0,max:3,ticks:{stepSize:1,display:false},grid:{color:K.line},angleLines:{color:K.line},pointLabels:{color:K.ink,font:{size:13,weight:'700'}}}},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+(+c.raw).toFixed(2).replace(/\.00$/,'')+' / 3'}}}});
+ for(const x of ASSETS)$('ar-'+x.id).innerHTML=(byA[x.id]||[]).map(id=>pill(id,R[id].rr)).join(' ')||T('no primary risk','مفيش خطر أساسي');
+}
+function upRisks(m){const R=m.R,t=m.tot;
+ $('risksH').textContent=T(`${t.hiB} of 8 risks start High; the funded controls leave ${t.hiA} High`,`${t.hiB} من 8 مخاطر بيبدأوا عاليين؛ الضوابط الممولة بتسيب ${t.hiA} عالي`);
+ const mxA=Math.max(...RISKS.map(r=>R[r.id].atle))||1,rad=v=>5+20*Math.sqrt(v/mxA),j=i=>((i%3)-1)*.13;
+ chart('cBubble','bubble',{datasets:[{label:T('Before','قبل'),data:RISKS.map((r,i)=>({x:S.rk[r.id].I+j(i),y:S.rk[r.id].L+j(i+1),r:rad(R[r.id].atle),id:r.id,v:R[r.id].atle})),backgroundColor:RISKS.map(r=>alpha(rc(R[r.id].score),.25)),borderColor:RISKS.map(r=>rc(R[r.id].score)),borderWidth:2},
+  {label:T('After','بعد'),data:RISKS.map((r,i)=>({x:R[r.id].rI+j(i),y:R[r.id].rL+j(i+1),r:rad(R[r.id].res),id:r.id,v:R[r.id].res})),backgroundColor:RISKS.map(r=>alpha(rc(R[r.id].rs),.85)),borderColor:K.sf,borderWidth:2}]},
+  {scales:{x:ax({min:.4,max:5.6,ticks:{stepSize:1,callback:v=>Number.isInteger(v)?v:''},title:{display:true,text:T('Impact','التأثير'),color:K.ink,font:{weight:'700'}}}),y:ax({min:.4,max:5.6,ticks:{stepSize:1,callback:v=>Number.isInteger(v)?v:''},title:{display:true,text:T('Likelihood','الاحتمالية'),color:K.ink,font:{weight:'700'}}})},plugins:{tooltip:{callbacks:{label:c=>c.raw.id+' '+c.dataset.label+': '+eg(c.raw.v)+'/yr'}}}});
+ const cnt=f=>['High','Medium','Low'].map(x=>RISKS.filter(r=>f(R[r.id])===x).length),cb=cnt(r=>r.rating),ca=cnt(r=>r.rr);
+ chart('cRating','bar',{labels:[T('Before','قبل'),T('After','بعد')],datasets:['High','Medium','Low'].map((x,i)=>({label:x,data:[cb[i],ca[i]],backgroundColor:[K.coral,K.apri,K.teal][i],borderRadius:6}))},
+  {scales:{x:ax({stacked:true,grid:{display:false},ticks:{color:K.ink,font:{weight:'700',size:14}}}),y:ax({stacked:true,max:8,ticks:{stepSize:2}})}});
+ for(const r of RISKS){const x=R[r.id];if(!$('rb-'+r.id))continue;
+  $('rb-'+r.id).innerHTML=pill(x.score,x.rating);$('ra-'+r.id).innerHTML=pill(x.rs,x.rr)+(x.est?' <span class="flag" title="what-if">*</span>':'');
+  $('rtr-'+r.id).textContent=x.sel?T('Mitigate','تخفيف'):T('Accept','قبول');
+  $('dm-'+r.id).innerHTML=`<b>${T('Money','الفلوس')}:</b> ATLE ${eg(x.atle)} → ${T('residual','متبقي')} ${eg(x.res)}${x.est?' <span class="flag">'+T('(what-if residual score)','(درجة متبقية افتراضية)')+'</span>':''}`}
+}
+function upMoney(m){const R=m.R,C=m.C,t=m.tot;
+ const top=RISKS.slice().sort((a,b)=>R[b.id].atle-R[a.id].atle)[0];
+ $('moneyH').textContent=T(`${top.id} (${top.sh}) carries ${pc(R[top.id].atle/t.atle)} of the ${k(t.atle)} expected yearly loss`,`${top.id} (${top.sh}) شايل ${pc(R[top.id].atle/t.atle)} من الخسارة المتوقعة ${k(t.atle)}`);
+ const sel=CTRLS.filter(c=>C[c.id].sel);let run=t.atle;const wf=[[0,t.atle]];
+ for(const c of sel){wf.push([run-C[c.id].av,run]);run-=C[c.id].av}wf.push([0,t.res]);
+ const wl=[T('Expected loss','الخسارة المتوقعة'),...sel.map(c=>c.id+' '+c.sh),T('Residual','المتبقي')];
+ chart('cWaterfall','bar',{labels:wl,datasets:[{data:wf,backgroundColor:wf.map((_,i)=>i===0?K.violet:i===wf.length-1?K.coral:K.teal),borderRadius:6,borderSkipped:false}]},
+  {scales:{y:ax({ticks:egT,beginAtZero:true}),x:ax({grid:{display:false},ticks:{color:K.ink,font:{size:12,weight:'700'},maxRotation:0,autoSkip:false,callback:function(v){const l=this.getLabelForValue(v);return innerWidth<760?l.split(' ')[0]:wrapL(l,13)}}})},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>(c.dataIndex===0||c.dataIndex===wf.length-1)?eg(c.raw[1]):'− '+eg(c.raw[1]-c.raw[0])}}}});
+ const x2=R.R2;
+ $('worked').innerHTML=`<div class="callout"><b>R2 · AST-02</b> <span class="mute">${T('COD ledger, value','سجل التحصيل، قيمته')} ${eg(x2.val)}</span></div>
+  <div class="stat" style="margin-top:14px;font-size:15px;gap:12px"><span>SLE = ${eg(x2.val)} × ${pc(S.rk.R2.p)}</span><b>${eg(x2.sle)}</b><span>ATLE = ${+x2.f.toFixed(2)} × ${eg(x2.sle)}</span><b>${eg(x2.atle)}</b><span>${T('C3 effectiveness','فعالية C3')} ${pc(x2.eff)} → ${T('avoided','ممنوع')}</span><b class="up">${eg(x2.av)}</b><span>${T('Residual per year','المتبقي في السنة')}</span><b class="dn">${eg(x2.res)}</b></div>
+  ${x2.sel?'':`<p class="flag small">${T('C3 is not funded, so nothing is avoided.','C3 مش ممول، فمفيش حاجة اتمنعت.')}</p>`}
+  <p class="small mute" style="margin-top:14px">${T('Change % lost, events per year or effectiveness in the inputs table below and watch every chart move.','غيّر نسبة الخسارة أو عدد الحوادث أو الفعالية في جدول المدخلات تحت وشوف كل الرسومات بتتحرك.')}</p>`;
+ const fr=[];for(let f=50;f<=200;f+=10)fr.push(f);const here=Math.round(S.fm/10)*10;
+ chart('cStress','line',{labels:fr.map(f=>f+'%'),datasets:[{label:T('No controls','من غير ضوابط'),data:fr.map(f=>model(S,{fm:f}).tot.atle),borderColor:K.coral,backgroundColor:alpha(K.coral,.08),fill:true,tension:.3,pointRadius:0,borderWidth:2.5},{label:T('With funded controls','بالضوابط الممولة'),data:fr.map(f=>model(S,{fm:f}).tot.res),borderColor:K.teal,backgroundColor:alpha(K.teal,.14),fill:true,tension:.3,pointRadius:0,borderWidth:2.5},{label:T('Current scenario','السيناريو الحالي'),data:fr.map(f=>f===here?model(S,{fm:f}).tot.res:null),pointRadius:7,pointBackgroundColor:K.ink,borderColor:K.ink,showLine:false}]},
+  {interaction:{mode:'index',intersect:false},scales:{y:ax({ticks:egT}),x:ax({grid:{display:false},title:{display:true,text:T('incident frequency vs team estimate','معدل الحوادث مقارنة بتقدير الفريق'),color:K.mute}})},plugins:{tooltip:{filter:c=>c.raw!=null,callbacks:{label:c=>c.dataset.label+': '+eg(c.raw)}}}});
+ chart('cSle','bar',{labels:RISKS.map(r=>r.id),datasets:[{label:'SLE',data:RISKS.map(r=>R[r.id].sle),backgroundColor:alpha(K.violet,.8),borderRadius:6},{label:'ATLE',data:RISKS.map(r=>R[r.id].atle),backgroundColor:K.coral,borderRadius:6}]},
+  {scales:{y:ax({ticks:egT}),x:ax({grid:{display:false},ticks:{color:K.ink,font:{weight:'700'}}})},plugins:{tooltip:{callbacks:{title:c=>RISKS[c[0].dataIndex].id+' · '+RISKS[c[0].dataIndex].sh,label:c=>c.dataset.label+': '+eg(c.raw)}}}});
+ for(const r of RISKS){const x=R[r.id];$('lv-'+r.id).textContent=eg(x.val);$('ls-'+r.id).textContent=eg(x.sle);$('la-'+r.id).textContent=eg(x.atle);
+  $('lc-'+r.id).innerHTML=`<b>${r.c}</b> <span class="pill ${x.sel?'r-Low':'r-High'}">${x.sel?T('funded','ممول'):T('not funded','مش ممول')}</span>`;$('lav-'+r.id).textContent=eg(x.av);$('lr-'+r.id).textContent=eg(x.res)}
+ $('lt').tFoot.innerHTML=`<tr><td>${T('Total','الإجمالي')}</td><td></td><td></td><td></td><td></td><td class="n">${eg(t.atle)}</td><td></td><td></td><td class="n up">${eg(t.av)}</td><td class="n dn">${eg(t.res)}</td></tr>`;
+}
+function upControls(m){const C=m.C,t=m.tot,over=t.left<0;
+ $('ctlH').textContent=over?T(`The plan is ${eg(-t.left)} over the ${k(S.budget)} budget`,`الخطة زيادة ${eg(-t.left)} عن ميزانية ${k(S.budget)}`):T(`${CTRLS.filter(c=>C[c.id].sel).length} controls for ${k(t.spend)} avoid ${k(t.av)} of loss a year`,`${CTRLS.filter(c=>C[c.id].sel).length} ضوابط بـ${k(t.spend)} بيمنعوا ${k(t.av)} خسارة في السنة`);
+ $('budTxt').textContent=T(`Selected ${eg(t.spend)} of ${eg(S.budget)} · all 7 options would cost ${eg(t.allCost)}`,`المختار ${eg(t.spend)} من ${eg(S.budget)} · الـ7 كلهم بـ${eg(t.allCost)}`);
+ $('budLeft').textContent=over?T('Over by ','زيادة ')+eg(-t.left):T('Reserve ','احتياطي ')+eg(t.left);$('budLeft').style.color=over?'var(--coral)':'var(--teal)';
+ const mxAv=Math.max(...CTRLS.map(c=>C[c.id].av))||1;
+ for(const c of CTRLS){const x=C[c.id];$('ctl-'+c.id).classList.toggle('sel',x.sel);document.querySelector(`[data-ctl="${c.id}"]`).setAttribute('aria-pressed',x.sel);
+  $('cs-'+c.id).innerHTML=`<span class="mute">${T('Loss avoided / yr','الخسارة الممنوعة/سنة')}</span><b class="up">${eg(x.av)}</b><span class="mute">${T('Net benefit, year 1','صافي المكسب، سنة 1')}</span><b class="${x.net<0?'dn':''}">${eg(x.net)}</b><span class="mute">${T('Benefit per EGP 1 · rank','العائد لكل جنيه · الترتيب')}</span><b>${x.bpe.toFixed(2)}× · #${x.rank}</b>`;
+  $('cm-'+c.id).style.width=x.av/mxAv*100+'%'}
+ const bs=[];for(let b=0;b<=60000;b+=1000)bs.push(b);const fv=bs.map(b=>best(m,b,false).av),pi=Math.min(60,Math.ceil(t.spend/1000)),bi=Math.min(60,Math.round(S.budget/1000));
+ chart('cFrontier','line',{labels:bs.map(b=>kk(b)),datasets:[{label:T('Best possible','أحسن ممكن'),data:fv,borderColor:K.teal,backgroundColor:alpha(K.teal,.14),fill:true,stepped:true,pointRadius:0,borderWidth:2.5},{label:T('Your plan','خطتك'),data:bs.map((b,i)=>i===pi?t.av:null),pointRadius:9,pointHoverRadius:11,pointBackgroundColor:K.coral,pointBorderColor:K.sf,pointBorderWidth:3,borderColor:K.coral,showLine:false},{label:T('Budget','الميزانية'),data:bs.map((b,i)=>i===bi?fv[i]:null),pointStyle:'rectRot',pointRadius:8,pointBackgroundColor:K.ink,borderColor:K.ink,showLine:false}]},
+  {interaction:{mode:'index',intersect:false},scales:{y:ax({ticks:egT,title:{display:true,text:T('loss avoided / yr','الخسارة الممنوعة/سنة'),color:K.mute}}),x:ax({grid:{display:false},ticks:{maxTicksLimit:7},title:{display:true,text:T('budget (EGP)','الميزانية (جنيه)'),color:K.mute}})},plugins:{tooltip:{filter:c=>c.raw!=null,callbacks:{title:c=>'EGP '+c[0].label,label:c=>c.dataset.label+': '+eg(c.raw)}}}});
+ chart('cScatter','bubble',{datasets:CTRLS.map(c=>({label:c.id,data:[{x:C[c.id].cost,y:C[c.id].av,r:7+C[c.id].bpe*2.2}],backgroundColor:alpha(C[c.id].sel?K.teal:K.mute,.5),borderColor:C[c.id].sel?K.teal:K.mute,borderWidth:2}))},
+  {scales:{x:ax({ticks:egT,title:{display:true,text:T('cost','التكلفة'),color:K.mute},suggestedMin:0,suggestedMax:10500}),y:ax({ticks:egT,title:{display:true,text:T('loss avoided / yr','الخسارة الممنوعة/سنة'),color:K.mute},suggestedMin:0})},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const x=CTRLS[c.datasetIndex];return x.id+' '+x.sh+': '+eg(C[x.id].cost)+' → '+eg(C[x.id].av)+'/yr ('+C[x.id].bpe.toFixed(2)+'×)'}}}}});
+ const ob=CTRLS.slice().sort((a,b)=>C[b.id].bpe-C[a.id].bpe);
+ chart('cBpe','bar',{labels:ob.map(c=>c.id+' '+c.sh),datasets:[{data:ob.map(c=>+C[c.id].bpe.toFixed(2)),backgroundColor:ob.map(c=>C[c.id].sel?K.teal:alpha(K.mute,.45)),borderRadius:6}]},
+  {indexAxis:'y',scales:{x:ax({ticks:{callback:v=>v+'×'}}),y:ax({grid:{display:false},ticks:{color:K.ink,font:{size:12.5,weight:'700'},callback:function(v){const l=this.getLabelForValue(v);return innerWidth<640?l.split(' ')[0]:l}}})},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'× '+(C[ob[c.dataIndex].id].sel?T('(funded)','(ممول)'):T('(not funded)','(مش ممول)'))}}}});
+ const bm=best(m,S.budget,false),bh=best(m,S.budget,true),cur={set:CTRLS.filter(c=>C[c.id].sel).map(c=>c.id),cost:t.spend,av:t.av};window._opt={money:bm,high:bh};
+ const row=(lab,o,key)=>o?`<div class="card" style="margin-top:10px;padding:14px;box-shadow:none;background:var(--sf2)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${lab}</b>${key?`<button data-apply="${key}">${T('Apply','طبّق')}</button>`:''}</div><p class="small" style="margin-bottom:0">${o.set.join(' + ')||T('nothing','ولا حاجة')} · ${eg(o.cost)} · ${T('avoids','بيمنع')} <b>${eg(o.av)}</b>/${T('yr','سنة')}${key&&Math.round(o.av)!==Math.round(cur.av)?` <span class="${o.av>cur.av?'flag':'mute'}">(${o.av>cur.av?'+':''}${eg(o.av-cur.av)} ${T('vs your plan','مقارنة بخطتك')})</span>`:''}</p></div>`:`<p class="small flag">${lab}: ${T('the budget cannot cover every High risk.','الميزانية مش مكفية تغطي كل المخاطر العالية.')}</p>`;
+ $('opt').innerHTML=row(T('Your current plan','خطتك الحالية'),cur)+row(T('Most money saved','أكتر فلوس متوفرة'),bm,'money')+row(T('Every High risk covered first','كل المخاطر العالية الأول'),bh,'high');
+}
+function upDecision(m){
+ const t=tree(m),s=S.tr;
+ $('pHV').textContent=pc(s.pH);$('pLV').textContent=pc(s.pL);$('bCostV').textContent=eg(s.bCost);$('bEffV').textContent=pc(s.bEff);
+ $('treeNote').innerHTML=(s.pH+s.pL>1?`<span class="flag">${T('P(Low) + P(High) is over 100%, so P(Typical) is 0.','P(منخفض) + P(عالي) أكتر من 100%، فـP(متوسط) = 0.')}</span> `:'')+T(`P(Typical · 2 events) = ${pc(t.pT)}. Loss per event (SLE) = ${eg(t.sle)}. Thicker branches are more likely.`,`P(متوسط · حادثتين) = ${pc(t.pT)}. الخسارة في الحادثة (SLE) = ${eg(t.sle)}. الفروع التخينة احتمالها أعلى.`);
+ $('treeH').textContent=t.best.id===t.mm.id?T(`Option ${t.best.id} wins on expected cost and on worst case`,`الاختيار ${t.best.id} بيكسب في التكلفة المتوقعة وفي أسوأ حالة`):T(`Expected cost picks ${t.best.id}, worst case picks ${t.mm.id}`,`التكلفة المتوقعة بتختار ${t.best.id}، وأسوأ حالة بتختار ${t.mm.id}`);
+ $('cmpH').textContent=t.best.id===t.mm.id?T(`Expected cost and worst case both pick ${t.best.id}`,`التكلفة المتوقعة وأسوأ حالة الاتنين بيختاروا ${t.best.id}`):T('Expected cost and worst case disagree','التكلفة المتوقعة وأسوأ حالة مختلفين');
+ drawTree(t);
+ chart('cOpts','bar',{labels:t.opts.map(o=>o.id+'. '+T(o.en,o.ar)),datasets:[{label:T('Expected total cost','التكلفة المتوقعة الكلية'),data:t.opts.map(o=>o.tot),backgroundColor:t.opts.map(o=>o===t.best?K.teal:alpha(K.teal,.35)),borderRadius:6},{label:T('Worst case','أسوأ حالة'),data:t.opts.map(o=>o.worst),backgroundColor:t.opts.map(o=>o===t.mm?K.coral:alpha(K.coral,.35)),borderRadius:6}]},
+  {scales:{y:ax({ticks:egT}),x:ax({grid:{display:false},ticks:{color:K.ink,font:{weight:'700'},callback:function(v){const l=this.getLabelForValue(v);return innerWidth<640?l.slice(0,2):wrapL(l,18)}}})},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+eg(c.raw)}}}});
+ const ps=[];for(let p=0;p<=60;p+=5)ps.push(p);const ln=ps.map(p=>tree(m,{pH:p/100}).opts);
+ chart('cSensLine','line',{labels:ps.map(p=>p+'%'),datasets:['A','B','C'].map((id,i)=>({label:id+'. '+T(t.opts[i].en,t.opts[i].ar),data:ln.map(o=>o[i].tot),borderColor:[K.coral,K.apri,K.teal][i],backgroundColor:[K.coral,K.apri,K.teal][i],tension:.25,pointRadius:0,borderWidth:2.5}))},
+  {interaction:{mode:'index',intersect:false},scales:{y:ax({ticks:egT}),x:ax({grid:{display:false},title:{display:true,text:'P(High)',color:K.mute}})},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+eg(c.raw)}}}});
+ const r2e=m.R.R2.eff,sc=[[T('Current inputs','المدخلات الحالية'),{}],[T('P(High) +25%','P(عالي) +25%'),{pH:s.pH*1.25}],[T('P(High) −25%','P(عالي) −25%'),{pH:s.pH*.75}],[T(`C effectiveness −25% (${pc(r2e)} → ${pc(r2e*.75)})`,`فعالية C −25% (${pc(r2e)} ← ${pc(r2e*.75)})`),{cEff:r2e*.75}]];
+ let same=true;
+ $('sens').tBodies[0].innerHTML=sc.map(([lab,o])=>{const x=tree(m,o);if(x.best.id!==t.best.id)same=false;return `<tr><td>${esc(lab)}</td>${x.opts.map(p=>`<td class="n"${p===x.best?' style="color:var(--teal);font-weight:800"':''}>${k(p.tot)}</td>`).join('')}<td><b>${x.best.id}</b></td></tr>`}).join('');
+ $('sensTxt').innerHTML=same?`<b class="up">${T(`Option ${t.best.id} stays cheapest in every scenario: the decision is robust.`,`الاختيار ${t.best.id} بيفضل الأرخص في كل السيناريوهات: القرار ثابت.`)}</b>`:`<b class="flag">${T('The best option changes in at least one scenario: say so in the report.','أحسن اختيار بيتغير في سيناريو واحد على الأقل: اكتب ده في التقرير.')}</b>`;
+}
+function upEvidence(){
+ chart('cRubric','doughnut',{labels:RUBRIC.map(r=>r[0]+' · '+r[1]),datasets:[{data:RUBRIC.map(r=>r[1]),backgroundColor:RUBRIC.map(r=>r[2]?K.teal:alpha(K.mute,.3)),borderColor:K.sf,borderWidth:3}]},{cutout:'58%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:12}}},tooltip:{callbacks:{label:c=>c.label+(RUBRIC[c.dataIndex][2]?T(' marks · evidence ready',' درجة · الأدلة جاهزة'):T(' marks · weeks 3–4',' درجة · أسبوع 3–4'))}}}});
+}
+function drawMx(m){
+ const svg=$('mx'),W=Math.min(svg.clientWidth||520,640),pad=36,top=6,cell=(W-pad-6)/5,H=top+cell*5+pad+4;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+ const fill=s=>s>=13?'var(--hiF)':s>=7?'var(--mdF)':'var(--loF)',colr=s=>s>=13?'var(--coral)':s>=7?'var(--apri)':'var(--teal)';
+ let g='';
+ for(let L=1;L<=5;L++)for(let I=1;I<=5;I++){const x=pad+(I-1)*cell,y=top+(5-L)*cell;g+=`<rect x="${x+2}" y="${y+2}" width="${cell-4}" height="${cell-4}" rx="10" fill="${fill(L*I)}"/><text x="${x+cell-9}" y="${y+18}" text-anchor="end" font-size="13" opacity=".45">${L*I}</text>`}
+ for(let i=1;i<=5;i++)g+=`<text x="${pad+(i-.5)*cell}" y="${top+cell*5+18}" text-anchor="middle" font-size="13" opacity=".7">${i}</text><text x="${pad-12}" y="${top+(5-i+.5)*cell+5}" text-anchor="middle" font-size="13" opacity=".7">${i}</text>`;
+ g+=`<text x="${pad+cell*2.5}" y="${H-2}" text-anchor="middle" font-size="13" font-weight="700">${T('Impact →','التأثير →')}</text><text transform="translate(11 ${top+cell*2.5}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700">${T('Likelihood →','الاحتمالية →')}</text>`;
+ const r=Math.max(14,Math.min(cell*.19,20)),items=[],mv=S.mx==='move';
+ for(const rk of RISKS){const x=m.R[rk.id],bL=S.rk[rk.id].L,bI=S.rk[rk.id].I;
+  if(S.mx==='before')items.push({id:rk.id,k:'d',L:bL,I:bI,sc:x.score});
+  else{items.push({id:rk.id,k:'d',L:x.rL,I:x.rI,sc:x.rs});if(mv&&(bL!==x.rL||bI!==x.rI))items.push({id:rk.id,k:'r',L:bL,I:bI,sc:x.score})}}
+ const groups={};for(const it of items)(groups[it.L+'-'+it.I]=groups[it.L+'-'+it.I]||[]).push(it);
+ for(const c in groups){const gl=groups[c],n=gl.length,cols=n>1?2:1,rows=Math.ceil(n/cols);gl.forEach((o,i)=>{const cx=pad+(o.I-1)*cell,cy=top+(5-o.L)*cell;o.x=cx+cell*((i%cols)+.5)/cols;o.y=cy+cell*(Math.floor(i/cols)+.5)/rows+(rows>1?0:4)})}
+ for(const o of items.filter(o=>o.k==='r')){const a=items.find(d=>d.k==='d'&&d.id===o.id);g+=`<line x1="${o.x}" y1="${o.y}" x2="${a.x}" y2="${a.y}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".45"/><circle cx="${o.x}" cy="${o.y}" r="${r-2}" fill="none" stroke="${colr(o.sc)}" stroke-width="2.5" opacity=".85"/><text x="${o.x}" y="${o.y+5}" text-anchor="middle" font-size="13" opacity=".55">${o.id}</text>`}
+ for(const o of items.filter(o=>o.k==='d'))g+=`<g class="dot" tabindex="0" role="button" data-d="${o.id}" aria-label="${o.id} score ${o.sc}" transform="translate(${o.x} ${o.y})"><circle r="${r}" fill="${colr(o.sc)}" stroke="var(--sf)" stroke-width="2.5"/><text text-anchor="middle" y="5">${o.id}</text></g>`;
+ svg.innerHTML=g;
+}
+function drawTree(t){
+ const svg=$('treeSvg'),W=Math.max(760,svg.parentElement.clientWidth-42),H=580,c1=34,c2=W*.36,c3=W*.58,c4=W-4,colr=['var(--teal)','var(--apri)','var(--coral)'];
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+ const outs=[T('Low · 1 event','منخفض · حادثة'),T('Typical · 2','متوسط · 2'),T('High · 3','عالي · 3')],mxL=Math.max(...t.opts.map(o=>o.loss[2]))||1;
+ let g=`<rect x="${c1-16}" y="${H/2-16}" width="32" height="32" rx="6" fill="var(--ink)"/><text x="${c1-16}" y="${H/2+38}" font-size="13" font-weight="800">${T('Treat R2?','نعالج R2؟')}</text>`;
+ t.opts.forEach((o,i)=>{const y=95+i*185,win=o===t.best,st=win?'var(--teal)':'var(--line)';
+  g+=`<path d="M${c1+16} ${H/2} C ${c1+90} ${H/2}, ${c2-130} ${y}, ${c2-22} ${y}" fill="none" stroke="${st}" stroke-width="${win?4:2}"/>`;
+  const lx=c1+56,ly=y+(i===1?-30:i===0?-34:30);
+  g+=`<text x="${lx}" y="${ly}" font-size="14" font-weight="800" style="fill:${win?'var(--teal)':'var(--ink)'}">${o.id}. ${esc(T(o.sn,o.sa))}</text><text x="${lx}" y="${ly+18}" font-size="13" opacity=".7">${T('cost','تكلفة')} ${k(o.cost)} · ${T('effectiveness','فعالية')} ${pc(o.eff)}</text>`;
+  g+=`<circle cx="${c2}" cy="${y}" r="22" fill="${win?'var(--teal)':'var(--sf2)'}" stroke="${st}" stroke-width="2"/><text x="${c2}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" style="fill:${win?'#fff':'var(--ink)'}">${o.id}</text>`;
+  g+=`<text x="${c2}" y="${y+44}" text-anchor="middle" font-size="13" font-weight="800" style="fill:${win?'var(--teal)':'var(--ink)'}">EV ${k(o.tot)}</text><text x="${c2}" y="${y+60}" text-anchor="middle" font-size="13" opacity=".7">${T('worst','أسوأ')} ${k(o.worst)}</text>`;
+  t.pr.forEach((p,j)=>{const yy=y-56+j*56;g+=`<path d="M${c2+22} ${y} C ${c2+80} ${y}, ${c3-80} ${yy}, ${c3-6} ${yy}" fill="none" stroke="${win?'var(--teal)':'var(--mute)'}" opacity="${win?.7:.35}" stroke-width="${1+p*8}"/>`;
+   g+=`<text x="${c3}" y="${yy-4}" font-size="13" font-weight="700">${outs[j]} · p ${pc(p)}</text>`;
+   const bw=Math.max(3,(c4-c3-80)*o.loss[j]/mxL);g+=`<rect x="${c3}" y="${yy+4}" width="${bw}" height="10" rx="5" fill="${colr[j]}" opacity=".9"/><text x="${c3+bw+8}" y="${yy+14}" font-size="13" font-weight="800">${k(o.loss[j])}</text>`})});
+ svg.innerHTML=g;
+}
+
+const app=$('app');
+function custom(){if(S.preset){S.preset=null;$('presets').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('presetNote').textContent=T('Custom scenario: your own edits.','سيناريو مخصص: تعديلاتك انت.')}}
+let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(update)};
+app.addEventListener('input',e=>{const el=e.target,v=+el.value;
+ if(el.id==='budget'){S.budget=v;custom()}else if(el.id==='fm'){S.fm=v;custom()}else if(el.id==='em'){S.em=v;custom()}
+ else if(el.id==='pH')S.tr.pH=v/100;else if(el.id==='pL')S.tr.pL=v/100;else if(el.id==='bCost')S.tr.bCost=v;else if(el.id==='bEff')S.tr.bEff=v/100;
+ else if(el.dataset.av){if(el.value===''||v<0)return;S.av[el.dataset.av]=v;custom()}
+ else if(el.dataset.cc){if(el.value===''||v<0)return;S.ctl[el.dataset.cc].cost=v;custom()}
+ else if(el.dataset.rk&&el.tagName==='INPUT'){if(el.value===''||v<0)return;const q=el.dataset.k;S.rk[el.dataset.rk][q]=q==='f'?v:Math.min(q==='e'?95:100,v)/100;custom()}
+ else if(el.id==='rq'){buildRiskTable();update();return}else if(el.id==='aq'){buildAsm();return}else return;
+ later()});
+app.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.rk&&el.tagName==='SELECT'){S.rk[el.dataset.rk][el.dataset.k]=+el.value;custom();update()}
+ else if(el.id==='rs'){S.rs=el.value;buildRiskTable();update()}
+ else if(el.id==='ciaSel'){S.cia=el.value;update()}
+ commit()});
+app.addEventListener('click',e=>{const b=e.target.closest('button,[data-open],.dot,a[data-tab]');if(!b)return;
+ if(b.dataset.tab){e.preventDefault();try{history.replaceState(null,'','#'+b.dataset.tab)}catch(x){}showTab(b.dataset.tab);scrollTo({top:0});return}
+ if(b.id==='langBtn'){lang=lang==='en'?'ar':'en';try{localStorage.setItem(KEY+'-lang',lang)}catch(x){}build();return}
+ if(b.id==='labBtn'){const p=$('labPanel');p.hidden=!p.hidden;b.setAttribute('aria-expanded',!p.hidden);b.classList.toggle('on',!p.hidden);return}
+ if(b.dataset.ctl){S.ctl[b.dataset.ctl].sel=S.ctl[b.dataset.ctl].sel?0:1;custom();update();commit();return}
+ if(b.dataset.p){const p=PRESETS.find(x=>x.id===b.dataset.p),keep={mx:S.mx,rf:S.rf,rs:S.rs,af:S.af,cia:S.cia};S=p.f(Object.assign(base(),keep));S.preset=p.id;build();commit();return}
+ if(b.dataset.m){S.mx=b.dataset.m;document.querySelectorAll('#mxMode button').forEach(x=>x.classList.toggle('on',x===b));drawMx(model(S));save();return}
+ if(b.dataset.rf){S.rf=b.dataset.rf;$('rf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));buildRiskTable();update();save();return}
+ if(b.dataset.af){S.af=b.dataset.af;buildAsm();save();return}
+ if(b.dataset.apply){const o=window._opt[b.dataset.apply];if(o){CTRLS.forEach(c=>S.ctl[c.id].sel=o.set.includes(c.id)?1:0);custom();update();commit()}return}
+ if(b.id==='undo'){if(hist.length){S=JSON.parse(hist.pop());last=JSON.stringify(S);save();build()}return}
+ if(b.id==='reset'){S=base();build();commit();return}
+ if(b.id==='copy'){const j=JSON.stringify(S,null,1);$('json').value=j;$('json').select();navigator.clipboard?.writeText(j).then(()=>$('jsonMsg').textContent=T('Copied.','اتنسخ.'),()=>$('jsonMsg').textContent=T('Selected in the box; copy it from there.','موجود في المربع؛ انسخه من هناك.'));return}
+ if(b.id==='load'){try{const s=JSON.parse($('json').value);if(!s.rk||!s.ctl||!s.av)throw 0;S=Object.assign(base(),s);build();commit();$('jsonMsg').textContent=T('Scenario loaded.','السيناريو اتحمّل.')}catch(x){$('jsonMsg').textContent=T('That text is not a scenario from this page.','النص ده مش سيناريو من الصفحة دي.')}return}
+ const d=b.closest('.dot');if(d){openRiskRow(d.dataset.d);return}
+ const r=b.closest('[data-open]');if(r&&!e.target.closest('select')){const id=r.dataset.open,det=$('det-'+id);openRisk=det.hidden?id:null;document.querySelectorAll('tr.det').forEach(x=>x.hidden=x.id!=='det-'+openRisk)}});
+app.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const d=e.target.closest('.dot');if(d){e.preventDefault();openRiskRow(d.dataset.d);return}
+ const r=e.target.closest('tr[data-open]');if(r&&e.target===r){e.preventDefault();r.click()}});
+function openRiskRow(id){hideTip();S.rf='all';$('rq').value='';try{history.replaceState(null,'','#risks')}catch(x){}openRisk=id;showTab('risks');buildRiskTable();update();$('rf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.rf==='all'));
+ const row=$('row-'+id);row.scrollIntoView({block:'center'});row.focus({preventScroll:true})}
+const mxTip=e=>{const d=e.target.closest('.dot');if(!d)return;const r=RISKS.find(x=>x.id===d.dataset.d),x=model(S).R[r.id];
+ showTip(d,`<b>${r.id} · ${esc(r.sh)}</b>${T('Before','قبل')} ${S.rk[r.id].L}×${S.rk[r.id].I} = ${x.score} (${x.rating}) → ${T('after','بعد')} ${x.rL}×${x.rI} = ${x.rs} (${x.rr})<br>ATLE ${eg(x.atle)} → ${eg(x.res)}<br>${r.c} ${x.sel?T('funded','ممول'):T('not funded','مش ممول')}`)};
+$('mx').addEventListener('pointerover',mxTip);$('mx').addEventListener('focusin',mxTip);$('mx').addEventListener('pointerleave',hideTip);
+let rw=0;const ro=new ResizeObserver(()=>{const w=$('app').clientWidth;if(w===rw)return;rw=w;if(tab==='overview')drawMx(model(S));if(tab==='decision')drawTree(tree(model(S)))});ro.observe($('app'));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==tab&&TABS.some(t=>t[0]===h))showTab(h)});
+const reTheme=()=>{K=col();for(const id in CH){CH[id].destroy();delete CH[id]}update()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reTheme);
+new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+addEventListener('claude:export',e=>{const m=model(S);e.detail.setRows('#rt',RISKS.map(r=>({ID:r.id,Risk:r.s,Asset:r.as,Likelihood:S.rk[r.id].L,Impact:S.rk[r.id].I,'Score before':m.R[r.id].score+' '+m.R[r.id].rating,Control:r.c+(m.R[r.id].sel?' (funded)':' (not funded)'),'Score after':m.R[r.id].rs+' '+m.R[r.id].rr,'ATLE (EGP)':Math.round(m.R[r.id].atle),'Residual (EGP)':Math.round(m.R[r.id].res),Owner:r.own})))});
+
+const h0=location.hash.slice(1);if(TABS.some(t=>t[0]===h0))tab=h0;
+const start=d=>{if(d&&d.rk&&d.ctl){S=Object.assign(base(),d);last=JSON.stringify(S)}build()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

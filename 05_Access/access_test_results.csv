@@ -1,0 +1,11 @@
+Test,Case,User,Action,Object,Input note,Expected,Actual,PDP reason,Result
+T1,Valid request,D-014,update_status,SHP-C-10231,"Driver updates own assigned parcel, device active",ALLOW,ALLOW,RULE-1 satisfied,PASS
+T2,Unassigned item,D-014,update_status,SHP-C-10388,Parcel belongs to D-022,DENY,DENY,RULE-1: shipment not assigned to user,PASS
+T3,Inactive account,D-027,update_status,SHP-M-20418,Account suspended after lost phone (incident case),DENY,DENY,account not active,PASS
+T4,Forbidden change,CS-03,update_cod_amount,COD-C-55102,Customer Service tries to change a COD amount,DENY,DENY,Matrix: role CustomerService has no update right on COD ledger,PASS
+T5,Conflict of duties (SoD),FIN-02,approve_adj,ADJ-0917,Creator tries to approve own adjustment,DENY,DENY,RULE-2: creator cannot approve (SoD),PASS
+T6,Approval after permission removal,HM-01,approve_adj,ADJ-0921,Hub Manager role removed 2026-12-10; old session still open,DENY,DENY,RULE-2: role/hub/amount not allowed (current role = CustomerService),PASS
+T7,Cross-hub data view,DSP-05,read_pii,SHP-C-10388,Mansoura dispatcher opens Cairo recipient data,DENY,DENY,RULE-3: no business need,PASS
+T8,PII after delivery,D-014,read_pii,SHP-C-10190,Driver opens address of a delivered parcel,DENY,DENY,RULE-3: no business need,PASS
+T9,Amount above hub limit,HM-02,approve_adj,ADJ-0925,"EGP 7,500 needs the Finance Manager",DENY,DENY,RULE-2: role/hub/amount not allowed (current role = HubManager),PASS
+T10,Valid approval (control),HM-02,approve_adj,ADJ-0921,"Different person, own hub, EGP 900",ALLOW,ALLOW,"RULE-2: Hub Manager, own hub, <= 5,000",PASS
